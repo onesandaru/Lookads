@@ -107,7 +107,16 @@ async function login(){
     const r=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',
       body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
     const s=await r.json().catch(()=>({}));
-    if(!r.ok||!s.access_token)throw new Error(s.error_description||s.msg||'Login වෙන්න බැරි වුණා. Email/password check කරන්න.');
+    if(!r.ok||!s.access_token){
+      const m=String(s.msg||s.error_description||s.message||'').toLowerCase();
+      throw new Error(m.includes('invalid login')
+        ?'Email එක හරි password එක හරි වැරදියි. Supabase Authentication → Users එකේ one.sandaru@gmail.com user එක හැදුවද, password එක හරිද බලන්න.'
+        :m.includes('not confirmed')
+        ?'Email එක confirm කරලා නෑ. Supabase එකේ user එක Auto Confirm ON කරලා හදන්න.'
+        :(s.error_description||s.msg||'Login වෙන්න බැරි වුණා. Email/password check කරන්න.'));
+    }
+    if(!s.user||s.user.email!=='one.sandaru@gmail.com')
+      throw new Error('මේ panel එක අයිතිකරුට (one.sandaru@gmail.com) විතරයි.');
     s.expires_at=Date.now()+(s.expires_in||3600)*1000;saveSession(s);
     showPanel();
   }catch(e){$('loginErr').textContent=e.message}
@@ -231,8 +240,8 @@ $('pass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('logout').onclick=logout;
 $('refresh').onclick=loadAll;
 session=loadSession();
-if(session&&session.access_token)showPanel();
-else $('login').style.display='block';
+if(session&&session.access_token&&session.user&&session.user.email==='one.sandaru@gmail.com')showPanel();
+else{saveSession(null);$('login').style.display='block'}
 </script>
 </body>
 </html>
