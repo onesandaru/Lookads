@@ -147,7 +147,7 @@ function home(){$('topbar').style.display='';
 let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
- let list=ads.filter(a=>(!q||(a.title+' '+(a.brand||'')+' '+(a.model||'')+' '+a.location).toLowerCase().includes(q))&&(homeLoc=='Any Location'||homeLoc=='Sri Lanka'||a.location==homeLoc));
+ let list=ads.filter(a=>(!q||(a.title+' '+(a.subject||'')+' '+(a.brand||'')+' '+(a.model||'')+' '+a.location).toLowerCase().includes(q))&&(homeLoc=='Any Location'||homeLoc=='Sri Lanka'||a.location==homeLoc));
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc($('q').value||'Search')}</h2><p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;window.scrollTo(0,0)}
 const VBRANDS=['Toyota','Honda','Nissan','Suzuki','Mitsubishi','Mazda','Hyundai','Kia','BMW','Mercedes-Benz','Audi','Volkswagen','Ford','Isuzu','Tata','Mahindra','Daihatsu','Subaru','Peugeot','Renault','Land Rover','Jeep','Bajaj','TVS','Yamaha','Hero','Other'];
 const PBRANDS=['Samsung','Apple','Xiaomi','Redmi','Oppo','Vivo','Realme','Huawei','Honor','Nokia','Sony','LG','OnePlus','Google Pixel','Motorola','Infinix','Tecno','Itel','ZTE','Alcatel','Other'];
@@ -214,6 +214,9 @@ let institutes=[...SEED_INSTITUTES,...userInstitutes];
 function instituteDirNames(){return [...new Set(institutes.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 function instituteCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">${esc(x.type||'Institute')}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.courses&&x.courses.length?`<div class="chips">${x.courses.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
 const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11','12','13','O/L','A/L'];
+const TEACHER_SUBJECTS=['ICT','Mathematics','Science','English','Sinhala','Tamil','History','Geography','Buddhism / Religion','Commerce','Accounting','Business Studies','Economics','Physics','Chemistry','Biology','Combined Mathematics','Agriculture','Art','Music','Dancing','Drama','Health','Home Economics','Other'];
+function subjectList(category='teachers'){const base=TEACHER_SUBJECTS.filter(x=>x!='Other'),seen=new Set(base.map(x=>x.toLowerCase())),extra=[];ads.filter(a=>a.category==category).forEach(a=>{const x=String(a.subject||'').trim();if(x&&x.toLowerCase()!='other'&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());extra.push(x)}});return [...base,...extra.sort((a,b)=>a.localeCompare(b)),'Other']}
+function subjectSelect(category,newId){return `<select name="subject" required onchange="document.getElementById('${newId}').style.display=this.value=='Other'?'':'none'"><option value="">Subject</option>${subjectList(category).map(x=>`<option>${esc(x)}</option>`).join('')}</select><input name="subjectNew" id="${newId}" placeholder="New Subject Name (type here)" style="display:none">`}
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
@@ -240,7 +243,8 @@ isPets?`<select id="fPetType" onchange="updateBreed('fBreed',this.value)"><optio
 isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetShop?`<select id="fVetShop"><option value="">Any Shop</option>${vetShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetDoc?`<select id="fVetDoc"><option value="">Any Clinic</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
- isTeacher?`<select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Tamil</option></select>
+ isTeacher?`<select id="fSubject"><option value="">Any Subject</option>${subjectList('teachers').map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+ <select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Tamil</option></select>
  <select id="fGrade"><option value="">Any Grade</option>${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fMode"><option value="">Individual / Group</option><option>Individual</option><option>Group</option></select>`:
  isClass?`<select id="fClassType"><option value="">Any Class Type</option><option ${sub=='Hall Class'?'selected':''}>Hall Class</option><option ${sub=='Group Class'?'selected':''}>Group Class</option></select>`:
@@ -306,7 +310,7 @@ function results(cat,sub){
   window._list=list;return;
  }
  if(cat=='teachers'&&(!sub||sub=='Teachers')){
-  let list=ads.filter(a=>a.category=='teachers'&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  let list=ads.filter(a=>a.category=='teachers'&&(!v('fSubject')||(v('fSubject')=='other'?(!a.subject||(a.subject||'').toLowerCase()=='other'||!subjectList('teachers').slice(0,-1).map(x=>x.toLowerCase()).includes((a.subject||'').toLowerCase())):(a.subject||'').toLowerCase()==v('fSubject')))&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
   $('res').innerHTML=`<p><b>${list.length} teachers in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
@@ -377,10 +381,10 @@ function sortRes(s,cat,sub){let l=window._list||[];if(s.includes('Low'))l.sort((
 function card(a){return `<button class="card" onclick="detail('${a.id}')"><img src="${a.image}" alt=""><div class="b">
   ${a.featured?'<span class="badge">Promoted</span>':''}
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
- <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
+ <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.subject,a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
- const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Course Type',a.courseType],['Medium',a.medium],['Mode',a.mode],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
+ const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Subject',a.subject],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
  $('app').innerHTML=`<div class="detail"><button class="back" onclick="browse('${a.category}')">← Back to results</button>
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
@@ -475,7 +479,8 @@ function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back
  <button class="btn purple">Publish</button></form>`;return}
  if(cat=='teachers'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Teacher</h2>
  <form onsubmit="publish(event,'teachers')">
- <input name="title" required placeholder="Teacher Name / Subject">
+ <input name="title" required placeholder="Teacher Name">
+ ${subjectSelect('teachers','pSubjectNew')}
  <select name="medium"><option>Sinhala</option><option>English</option><option>Tamil</option></select>
  <select name="grade">${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select name="mode"><option>Individual</option><option>Group</option></select>
@@ -489,7 +494,8 @@ function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back
  <button class="btn purple">Register</button></form>`;return}
  if(cat=='tuition'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Add Tuition Class</h2>
  <form onsubmit="publish(event,'tuition')">
- <input name="title" required placeholder="Class Title / Subject">
+ <input name="title" required placeholder="Class Title">
+ ${subjectSelect('tuition','cSubjectNew')}
  <select name="classType"><option>Hall Class</option><option>Group Class</option></select>
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
  <input name="town" placeholder="City / Town">
@@ -648,7 +654,7 @@ async function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
   await sbSave(cat,x);browse('property','Contact Broker');return}
  if(cat=='land'||cat=='building'){const a={id:Date.now(),category:'property',sub:cat=='land'?'Land Sale':'Building Rent',title:f.get('title'),perches:+f.get('perches')||null,sqft:+f.get('sqft')||null,floors:+f.get('floors')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.land,images:window._wmImgs||[]};
   ads.unshift(a);await sbSave(cat,a);browse('property',a.sub);return}
- if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.book,images:window._wmImgs||[]};
+ if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),subject:(f.get('subject')=='Other'&&(f.get('subjectNew')||'').trim())?(f.get('subjectNew')||'').trim():(f.get('subject')||''),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.book,images:window._wmImgs||[]};
   ads.unshift(a);await sbSave(cat,a);browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
  if(cat=='jobs'){const a={id:Date.now(),category:'jobs',title:f.get('title'),jobType:f.get('jobType'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.job,images:window._wmImgs||[]};
   ads.unshift(a);userJobs.unshift(a);try{localStorage.setItem('lookads_jobs',JSON.stringify(userJobs))}catch(err){}await sbSave(cat,a);browse('jobs');return}
