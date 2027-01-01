@@ -161,6 +161,7 @@ function doSearch(){const q=$('q').value.trim().toLowerCase();
  let list=ads.filter(a=>(!q||(a.title+' '+(a.brand||'')+' '+(a.model||'')+' '+a.location).toLowerCase().includes(q))&&(homeLoc=='Any Location'||homeLoc=='Sri Lanka'||a.location==homeLoc));
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc($('q').value||'Search')}</h2><p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||'<p class="meta">No ads found</p>'}</div>`;window.scrollTo(0,0)}
 const VBRANDS=['Toyota','Honda','Nissan','Suzuki','Mitsubishi','Mazda','Hyundai','Kia','BMW','Mercedes-Benz','Audi','Volkswagen','Ford','Isuzu','Tata','Mahindra','Daihatsu','Subaru','Peugeot','Renault','Land Rover','Jeep','Bajaj','TVS','Yamaha','Hero','Other'];
+const PBRANDS=['Samsung','Apple','Xiaomi','Redmi','Oppo','Vivo','Realme','Huawei','Honor','Nokia','Sony','LG','OnePlus','Google Pixel','Motorola','Infinix','Tecno','Itel','ZTE','Alcatel','Other'];
 const PART_TYPES=['Engine','Gearbox','Suspension','Brake','Steering','Electrical','Battery','Tyre & Wheel','Body Parts','Lights','Mirror','Seat & Interior','AC','Exhaust','Clutch','Radiator','Alternator','Starter Motor','Shock Absorber','Other'];
 const PART_KW={'Tyre & Wheel':['tyre','tire','wheel','rim'],'Body Parts':['body','door','bumper','bonnet','fender'],'Lights':['light','headlight','lamp'],'Seat & Interior':['seat','interior','dashboard'],'AC':['ac','air condition','compressor'],'Gearbox':['gearbox','transmission'],'Electrical':['electrical','wiring','ecu'],'Starter Motor':['starter'],'Shock Absorber':['shock']};
 function partMatch(a,t){const txt=((a.partType||'')+' '+a.title+' '+(a.description||'')).toLowerCase();if((a.partType||'').toLowerCase()==t.toLowerCase())return true;const kw=PART_KW[t]||[t.toLowerCase()];return kw.some(k=>txt.includes(k))}
@@ -185,7 +186,7 @@ function emgCard(x){return `<div class="card"><div class="b">${x.sample?'<span c
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
@@ -198,13 +199,13 @@ function browse(cat,sub){
  <select id="fBrand"><option value="">Any Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fPart"><option value="">Any Part</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
  `<select id="fCond"><option value="">Any Condition</option><option>Brand New</option><option>Used</option></select>
- <input id="fBrand" placeholder="Any Brand">`}
+ ${isPhone?`<select id="fBrand"><option value="">Any Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input id="fBrand" placeholder="Any Brand">'}`}
  <select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
  ${isEmg?`<select id="fInstitute" style="grid-column:1/-1"><option value="">Any Institute</option>${instituteNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
  ${(isEmg||isGarage)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
- <input id="fModel" placeholder="Any Model"><input id="fYear" placeholder="Any Year" inputmode="numeric">
- <select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
- <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>
+ <input id="fModel" placeholder="Any Model">${isPhone?'':'<input id="fYear" placeholder="Any Year" inputmode="numeric">'}
+ ${isPhone?'':`<select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
+ <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>`}
  <input id="fMin" placeholder="Min Price" inputmode="numeric"><input id="fMax" placeholder="Max Price" inputmode="numeric"></div></details>`}
  <button class="btn" onclick="results('${cat}','${sub}')">Search</button></div><div id="res"></div>`;
  results(cat,sub);
@@ -225,7 +226,7 @@ function results(cat,sub){
  const q=$('q').value.trim().toLowerCase(); if(q)list=list.filter(a=>(a.title+a.brand+a.model).toLowerCase().includes(q));
  if(v('fLoc'))list=list.filter(a=>a.location.toLowerCase()==v('fLoc'));
  if(v('fCond'))list=list.filter(a=>(a.condition||'').toLowerCase()==v('fCond'));
- if(v('fBrand'))list=list.filter(a=>(a.brand||'').toLowerCase().includes(v('fBrand')));
+ if(v('fBrand')){if(v('fBrand')=='other'){const L=(cat=='mobiles'?PBRANDS:VBRANDS).slice(0,-1).map(x=>x.toLowerCase());list=list.filter(a=>!L.includes((a.brand||'').toLowerCase()))}else list=list.filter(a=>(a.brand||'').toLowerCase().includes(v('fBrand')))}
  if(v('fPart'))list=list.filter(a=>v('fPart')=='other'?!PART_TYPES.slice(0,-1).some(t=>partMatch(a,t)):partMatch(a,$('fPart').value));
  if(v('fType'))list=list.filter(a=>(a.vehicleType||'').toLowerCase()==v('fType'));
  if(v('fModel'))list=list.filter(a=>(a.model||'').toLowerCase().includes(v('fModel')));
@@ -295,7 +296,7 @@ function postForm(cat){if(cat=='garage'){$('app').innerHTML=`<button class="back
  <button class="btn purple">Register</button></form>`;return}
  $('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Ad — ${cat}</h2>
  <form onsubmit="publish(event,'${cat}')">
- <input name="title" required placeholder="Title">${cat=='vehicles'?`<select name="brand"><option value="">Any Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select><select name="partType"><option value="">Part Type (Spare Parts only)</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input name="brand" placeholder="Brand">'}<input name="model" placeholder="Model">
+ <input name="title" required placeholder="Title">${cat=='vehicles'?`<select name="brand"><option value="">Any Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select><select name="partType"><option value="">Part Type (Spare Parts only)</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:cat=='mobiles'?`<select name="brand"><option value="">Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input name="brand" placeholder="Brand">'}<input name="model" placeholder="Model">
  <select name="condition"><option>Used</option><option>Brand New</option><option>Unregistered</option></select>
  <input name="price" type="number" required placeholder="Price (Rs)"><select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
  <input name="phone" required placeholder="Phone / WhatsApp"><textarea name="description" placeholder="Description"></textarea>
