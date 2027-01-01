@@ -374,7 +374,7 @@ function results(cat,sub){
  window._list=list;
 }
 function sortRes(s,cat,sub){let l=window._list||[];if(s.includes('Low'))l.sort((a,b)=>a.price-b.price);if(s.includes('High'))l.sort((a,b)=>b.price-a.price);$('res').querySelector('.results').innerHTML=l.map(card).join('')}
-function card(a){return `<button class="card" onclick="detail(${a.id})"><img src="${a.image}" alt=""><div class="b">
+function card(a){return `<button class="card" onclick="detail('${a.id}')"><img src="${a.image}" alt=""><div class="b">
   ${a.featured?'<span class="badge">Promoted</span>':''}
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
  <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
@@ -389,8 +389,8 @@ function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style
  <p class="warn">⚠ භාණ්ඩය පරීක්ෂාවට පෙර මුදල් ගෙවීමෙන් වළකින්න!</p>
  <table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
  <h3>More Details</h3><p>${esc(a.description)}</p><p class="meta">👁 ${a.views||0} views</p>
- <div class="chips"><button class="chip" onclick="this.textContent='✓ Reported. Thank you';this.disabled=true">Report Ad</button>
- <button class="chip" onclick="toggleFav(${a.id},this)">${favs.has(a.id)?'★ Saved':'☆ Save Ad'}</button></div>
+ <div class="chips"><button class="chip" onclick="sbReport('${a.id}',this)>Report Ad</button>
+ <button class="chip" onclick="toggleFav('${a.id}',this)">${favs.has(a.id)?'★ Saved':'☆ Save Ad'}</button></div>
  <h3>Share This Ad</h3><div class="chips">
  <a class="chip" target="_blank" href="https://wa.me/?text=${encodeURIComponent(a.title+' Rs '+a.price+' '+a.location)}">WhatsApp</a>
  <a class="chip" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}">Facebook</a></div>
@@ -623,41 +623,214 @@ document.addEventListener('change',async e=>{const inp=e.target;
 async function publish(e,cat){e.preventDefault();const f=new FormData(e.target);window._wmImgs=await collectPhotos(e.target);
  if(cat=='repaircenter'){const x={id:'rc'+Date.now(),kind:f.get('kind')||'mobiles',name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userRepair.push(x);repairCenters.push(x);try{localStorage.setItem('lookads_repaircenters',JSON.stringify(userRepair))}catch(err){}
-  alert('Preview only: repair center registered on this device. Production saves to Supabase (see README).');browse(x.kind,'Repair Center');return}
+  await sbSave(cat,x);browse(x.kind,'Repair Center');return}
  if(cat=='phoneshop'){const x={id:'ps'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userPhoneShops.push(x);phoneShops.push(x);try{localStorage.setItem('lookads_phoneshops',JSON.stringify(userPhoneShops))}catch(err){}
-  alert('Preview only: phone shop registered on this device. Production saves to Supabase (see README).');browse('mobiles','Phone Shop');return}
+  await sbSave(cat,x);browse('mobiles','Phone Shop');return}
  if(cat=='garage'){const x={id:'gar'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),work:f.getAll('work'),hours:f.get('hours')||'',open7:!!f.get('open7'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userGarages.push(x);garages.push(x);try{localStorage.setItem('lookads_garages',JSON.stringify(userGarages))}catch(err){}
-  alert('Preview only: garage registered on this device. Production saves to Supabase (see README).');browse('vehicles','Garage');return}
+  await sbSave(cat,x);browse('vehicles','Garage');return}
  if(cat=='emergency'){const x={id:'emg'+Date.now(),institute:(f.get('institute')||'').trim(),serviceType:f.get('serviceType'),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),hours:f.get('hours'),price:+f.get('price')||0,description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userEmg.push(x);emgServices.push(x);try{localStorage.setItem('lookads_emg',JSON.stringify(userEmg))}catch(err){}
-  alert('Preview only: emergency service registered on this device. Production saves to Supabase (see README).');browse('vehicles','Emergency Service');return}
+  await sbSave(cat,x);browse('vehicles','Emergency Service');return}
 
  if(cat=='computershop'||cat=='vetshop'||cat=='vetdoctor'){const x={id:cat+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',emergency24:!!f.get('emergency24'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   const store={computershop:[userComputerShops,computerShops,'lookads_computershops','computers','Computer Shops'],vetshop:[userVetShops,vetShops,'lookads_vetshops','pets','Vet Shops'],vetdoctor:[userVetDocs,vetDocs,'lookads_vetdoctors','pets','Vet Clinic']}[cat];
   store[0].push(x);store[1].push(x);try{localStorage.setItem(store[2],JSON.stringify(store[0]))}catch(err){}
-  alert('Preview only: registered on this device. Production saves to Supabase (see README).');browse(store[3],store[4]);return}
+  await sbSave(cat,x);browse(store[3],store[4]);return}
  if(cat=='institute'){const x={id:'inst'+Date.now(),name:(f.get('name')||'').trim(),type:f.get('type')||'Institute',location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),courses:f.getAll('courses'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userInstitutes.push(x);institutes.push(x);try{localStorage.setItem('lookads_institutes',JSON.stringify(userInstitutes))}catch(err){}
-  alert('Preview only: university / institute registered on this device. Production saves to Supabase (see README).');browse('courses','University / Institute');return}
+  await sbSave(cat,x);browse('courses','University / Institute');return}
  if(cat=='courses'){const a={id:Date.now(),category:'courses',title:f.get('title'),courseType:f.get('courseType'),medium:f.get('medium'),mode:f.get('mode'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.book,images:window._wmImgs||[]};
-  ads.unshift(a);alert('Preview only: course added on this device. Production saves to Supabase (see README).');browse('courses','Courses');return}
+  ads.unshift(a);await sbSave(cat,a);browse('courses','Courses');return}
  if(cat=='broker'){const x={id:'br'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userBrokers.push(x);brokers.push(x);try{localStorage.setItem('lookads_brokers',JSON.stringify(userBrokers))}catch(err){}
-  alert('Preview only: broker registered on this device. Production saves to Supabase (see README).');browse('property','Contact Broker');return}
+  await sbSave(cat,x);browse('property','Contact Broker');return}
  if(cat=='land'||cat=='building'){const a={id:Date.now(),category:'property',sub:cat=='land'?'Land Sale':'Building Rent',title:f.get('title'),perches:+f.get('perches')||null,sqft:+f.get('sqft')||null,floors:+f.get('floors')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.land,images:window._wmImgs||[]};
-  ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');browse('property',a.sub);return}
+  ads.unshift(a);await sbSave(cat,a);browse('property',a.sub);return}
  if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.book,images:window._wmImgs||[]};
-  ads.unshift(a);alert('Preview only: added on this device. Production saves to Supabase (see README).');browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
+  ads.unshift(a);await sbSave(cat,a);browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
  if(cat=='jobs'){const a={id:Date.now(),category:'jobs',title:f.get('title'),jobType:f.get('jobType'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.job,images:window._wmImgs||[]};
-  ads.unshift(a);userJobs.unshift(a);try{localStorage.setItem('lookads_jobs',JSON.stringify(userJobs))}catch(err){}alert('Preview only: job ad added on this device. Production saves to Supabase (see README).');browse('jobs');return}
- if(cat=='pets'){const a={id:Date.now(),category:'pets',title:f.get('title'),petType:f.get('petType'),breed:(f.get('breed')=='Other'&&(f.get('breedNew')||'').trim())?(f.get('breedNew')||'').trim():f.get('breed'),ageMonths:+f.get('ageMonths')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:f.get('petType')=='Cat'?IMG.cat:IMG.dog};
-  ads.unshift(a);userPets.unshift(a);try{localStorage.setItem('lookads_pets',JSON.stringify(userPets))}catch(err){}alert('Preview only: pet ad added on this device. Production saves to Supabase (see README).');browse('pets','Pets');return}
+  ads.unshift(a);userJobs.unshift(a);try{localStorage.setItem('lookads_jobs',JSON.stringify(userJobs))}catch(err){}await sbSave(cat,a);browse('jobs');return}
+ if(cat=='pets'){const a={id:Date.now(),category:'pets',title:f.get('title'),petType:f.get('petType'),breed:(f.get('breed')=='Other'&&(f.get('breedNew')||'').trim())?(f.get('breedNew')||'').trim():f.get('breed'),ageMonths:+f.get('ageMonths')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||(f.get('petType')=='Cat'?IMG.cat:IMG.dog),images:window._wmImgs||[]};
+  ads.unshift(a);userPets.unshift(a);try{localStorage.setItem('lookads_pets',JSON.stringify(userPets))}catch(err){}await sbSave(cat,a);browse('pets','Pets');return}
  const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand')||'',partType:f.get('partType')||'',model:f.get('model')||'',condition:f.get('condition')||'',vtype:f.get('vtype')||'',type:f.get('vtype')||f.get('ctype')||'',year:+f.get('year')||null,trim:f.get('trim')||'',fuel:f.get('fuel')||'',gear:f.get('gear')||'',mileage:+f.get('mileage')||null,storage:f.get('storage')||'',ram:f.get('ram')||'',warranty:f.get('warranty')||'',processor:f.get('processor')||'',
  price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description'),seller:'You',date:'Today',views:0,
  image:(window._wmImgs&&window._wmImgs[0])||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',images:window._wmImgs||[]};
- ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');detail(a.id)}
+ ads.unshift(a);await sbSave(cat,a);detail(a.id)}
 $('q').addEventListener('input',()=>{if($('app').querySelector('.grid'))return});
 home();
+</script><script>
+/* lookads.lk Supabase backend integration (v1, anonymous posting).
+   Paste the two values from Supabase Dashboard -> Settings -> API.
+   The anon key is PUBLIC by design (RLS protects the data).
+   NEVER paste the service_role key here.
+   While both are empty the site behaves exactly as before:
+   localStorage preview + "Preview only" alerts. */
+const SUPABASE_URL = 'https://ndlmwwljwlukwjvqxeng.supabase.co';      // e.g. 'https://abcdefghijkl.supabase.co'
+const SUPABASE_ANON_KEY = 'sb_publishable_y3vQeeS1HiNtdEvbqPWlVA_FX7h43Tg'; // anon public key (long JWT starting eyJ...)
+
+const SB_ON = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+const SB_DIR_KIND = {repaircenter:'repair_center',phoneshop:'phone_shop',
+  garage:'garage',emergency:'emergency',computershop:'computer_shop',
+  vetshop:'vet_shop',vetdoctor:'vet_clinic',institute:'institute',broker:'broker'};
+const SB_AD_COLS = ['category','sub','title','description','price','location',
+  'town','phone','seller','condition','brand','model'];
+
+function sbHeaders(extra){return Object.assign(
+  {apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},extra||{})}
+async function sbFetch(path,opts){
+  const r = await fetch(SUPABASE_URL + path, opts);
+  if(!r.ok) throw new Error('Supabase ' + r.status + ' ' + (await r.text()).slice(0,200));
+  return r;
+}
+
+/* ---- mapping: site ad object <-> ads row (extra jsonb keeps the rest) ---- */
+function adToRow(a){
+  const row = {extra:{}, images:[]};
+  for(const k of Object.keys(a)){
+    if(k==='id'||k==='date'||k==='views'||k==='status'||k==='image') continue;
+    if(k==='images'){ row.images = (a.images||[]).filter(u=>!/^data:/.test(u)).slice(0,8); continue; }
+    if(SB_AD_COLS.includes(k)){ if(a[k]!==''&&a[k]!=null) row[k]=a[k]; }
+    else if(a[k]!==''&&a[k]!=null) row.extra[k]=a[k];
+  }
+  if(a.image && !/^data:/.test(a.image)) row.extra.image = a.image;
+  if(row.price!=null) row.price = +row.price || 0;
+  return row;
+}
+function rowToAd(r){
+  const a = Object.assign({}, r.extra||{});
+  for(const k of SB_AD_COLS) if(r[k]!=null) a[k]=r[k];
+  a.id = r.id; a.status = r.status; a.views = r.views||0;
+  a.images = Array.isArray(r.images)?r.images:[];
+  a.image = a.images[0] || a.image || '';
+  a.seller = a.seller || 'Seller';
+  a.date = sbDateLabel(r.created_at);
+  return a;
+}
+function sbDateLabel(ts){
+  if(!ts) return '';
+  const d = new Date(ts), now = new Date();
+  const sameDay = d.toDateString()===now.toDateString();
+  return sameDay ? 'Today' : d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+
+/* ---- mapping: directory listing object <-> directory_listings row ---- */
+function listingToRow(cat,x){
+  const extra = {};
+  for(const k of Object.keys(x)){
+    if(['id','name','institute','location','town','phone','description','image','images','status'].includes(k)) continue;
+    if(x[k]!==''&&x[k]!=null) extra[k]=x[k];
+  }
+  if(cat==='repaircenter') extra.hub = x.kind||'mobiles'; // hub, not listing kind
+  return {kind:SB_DIR_KIND[cat], name:(x.name||x.institute||'').trim(),
+    location:x.location||null, town:x.town||null, phone:x.phone||null,
+    description:x.description||null, extra,
+    images:(x.images||[]).filter(u=>!/^data:/.test(u)).slice(0,8)};
+}
+function rowToListing(r){
+  const x = Object.assign({}, r.extra||{});
+  x.id=r.id; x.name=r.name; x.location=r.location||''; x.town=r.town||'';
+  x.phone=r.phone||''; x.description=r.description||'';
+  x.images=Array.isArray(r.images)?r.images:[]; x.image=x.images[0]||'';
+  if(r.kind==='emergency') x.institute=r.name;
+  if(r.kind==='repair_center') x.kind=x.hub||'mobiles';
+  return x;
+}
+
+/* ---- photo upload: watermarked data URLs -> Storage public URLs ---- */
+function sbDataUrlBlob(d){
+  const [head,b64] = d.split(','); const mime=(head.match(/data:([^;]+)/)||[])[1]||'image/jpeg';
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr],{type:mime});
+}
+async function sbUploadPhotos(item){
+  const urls=[];
+  const imgs=(item.images&&item.images.length?item.images:(item.image&&/^data:/.test(item.image)?[item.image]:[])).slice(0,5);
+  for(let i=0;i<imgs.length;i++){
+    if(!/^data:/.test(imgs[i])){ urls.push(imgs[i]); continue; }
+    const blob=sbDataUrlBlob(imgs[i]);
+    const ext=blob.type==='image/png'?'png':blob.type==='image/webp'?'webp':'jpg';
+    const path=Date.now()+'-'+Math.random().toString(36).slice(2,10)+'-'+i+'.'+ext;
+    await sbFetch('/storage/v1/object/ad-photos/'+path,
+      {method:'POST',headers:sbHeaders({'Content-Type':blob.type,'x-upsert':'false'}),body:blob});
+    urls.push(SUPABASE_URL+'/storage/v1/object/public/ad-photos/'+path);
+  }
+  return urls;
+}
+
+/* ---- save one published ad/listing (called from publish() branches) ---- */
+async function sbSave(cat,item){
+  if(!SB_ON){ alert('Preview only: added on this device. Production saves to Supabase (see README).'); return false; }
+  try{
+    const urls=await sbUploadPhotos(item);
+    if(urls.length){ item.images=urls; item.image=urls[0]; }
+    const isDir=!!SB_DIR_KIND[cat];
+    const table=isDir?'directory_listings':'ads';
+    const row=isDir?listingToRow(cat,item):adToRow(item);
+    const r=await sbFetch('/rest/v1/'+table,
+      {method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),
+       body:JSON.stringify(row)});
+    const saved=(await r.json())[0];
+    if(saved&&saved.id) item.id=saved.id;
+    alert('Published ✓ Your ad is now live on lookads.lk');
+    return true;
+  }catch(e){
+    console.error(e);
+    alert('Could not publish online right now. Your ad is saved on this device only — please try again later.');
+    return false;
+  }
+}
+
+/* ---- load everything on start; remote is source of truth when it works.
+   Name dropdowns (garage/shop/clinic/broker/institute...) and the breed
+   dropdown already derive from these arrays, so they fill automatically. */
+async function sbInit(){
+  if(!SB_ON) return;
+  try{
+    const [ra,rl]=await Promise.all([
+      sbFetch('/rest/v1/ads?select=*&order=created_at.desc&limit=1000',{headers:sbHeaders()}),
+      sbFetch('/rest/v1/directory_listings?select=*&order=created_at.desc&limit=1000',{headers:sbHeaders()})]);
+    ads=(await ra.json()).map(rowToAd);
+    const rows=await rl.json();
+    const pick=k=>rows.filter(r=>r.kind===k).map(rowToListing);
+    emgServices=pick('emergency'); garages=pick('garage');
+    phoneShops=pick('phone_shop'); repairCenters=pick('repair_center');
+    computerShops=pick('computer_shop'); vetShops=pick('vet_shop');
+    vetDocs=pick('vet_clinic'); brokers=pick('broker'); institutes=pick('institute');
+    if(typeof home==='function') home();
+  }catch(e){
+    console.error(e); sbBanner('Offline preview: showing ads saved on this device only.');
+  }
+}
+function sbBanner(msg){
+  try{
+    const d=document.createElement('div');
+    d.textContent=msg;
+    d.style.cssText='position:fixed;left:10px;right:10px;bottom:74px;z-index:99;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:8px 12px;font-size:13px;text-align:center';
+    document.body.appendChild(d); setTimeout(()=>d.remove(),6000);
+  }catch(e){}
+}
+
+/* ---- status (sold/active) + report helpers (RLS + trigger enforce rules) ---- */
+async function sbSetStatus(id,status){
+  if(!SB_ON) return false;
+  await sbFetch('/rest/v1/ads?id=eq.'+encodeURIComponent(id),
+    {method:'PATCH',headers:sbHeaders({'Content-Type':'application/json'}),
+     body:JSON.stringify({status})});
+  const a=ads.find(x=>x.id===id); if(a) a.status=status;
+  return true;
+}
+async function sbReport(id,btn){
+  if(btn){ btn.textContent='✓ Reported. Thank you'; btn.disabled=true; }
+  if(!SB_ON) return;
+  try{ await sbFetch('/rest/v1/reports',
+    {method:'POST',headers:sbHeaders({'Content-Type':'application/json'}),
+     body:JSON.stringify({target_type:'ad',target_id:id})}); }catch(e){ console.error(e); }
+}
+
+if(typeof module!=='undefined') module.exports={adToRow,rowToAd,listingToRow,rowToListing,SB_DIR_KIND};
+else if(typeof document!=='undefined') sbInit();
+
 </script></body></html>
