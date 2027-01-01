@@ -7,6 +7,12 @@
 <meta name="keywords" content="lookads.lk, Sri Lanka classified ads, දැන්වීම්, වාහන, vehicles Sri Lanka, phones, computers, land sale Sri Lanka, tuition classes, teachers, courses, pets, free ad posting">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#5b21b6">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="lookads.lk">
+<link rel="apple-touch-icon" href="/icon.svg">
 <link rel="canonical" href="https://www.lookads.lk/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="lookads.lk">
@@ -1203,4 +1209,33 @@ async function sbAuthInit(){
 if(typeof module!=='undefined') module.exports={adToRow,rowToAd,listingToRow,rowToListing,SB_DIR_KIND};
 else if(typeof document!=='undefined'){sbAuthInit();sbInit();}
 
-</script></body></html>
+</script>
+<div id="pwaBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:84px;z-index:999;background:#5b21b6;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);align-items:center;gap:12px">
+ <img src="/icon.svg" alt="" style="width:44px;height:44px;border-radius:10px;background:#fff">
+ <div style="flex:1;font-size:14px;line-height:1.35"><b id="pwaTitle">lookads.lk app එක දාගන්න</b><br><span id="pwaSub">Home screen එකෙන් ඉක්මනට open කරන්න</span></div>
+ <button id="pwaInstall" style="background:#facc15;color:#21143f;border:0;border-radius:999px;padding:10px 16px;font-weight:800">Install</button>
+ <button id="pwaClose" aria-label="Close" style="background:transparent;color:#fff;border:0;font-size:20px;padding:4px">×</button>
+</div>
+<script>
+(function(){
+ if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}
+ var deferred=null,banner=document.getElementById('pwaBanner');
+ var dismissed=0;try{dismissed=+localStorage.getItem('lookads_pwa_dismissed')||0}catch(e){}
+ var recent=Date.now()-dismissed<14*24*60*60*1000;
+ var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+ function texts(){var l=(typeof lang!=='undefined')?lang:'si';
+  document.getElementById('pwaTitle').textContent=l=='ta'?'lookads.lk செயலியை நிறுவவும்':l=='en'?'Install the lookads.lk app':'lookads.lk app එක දාගන්න';
+  document.getElementById('pwaSub').textContent=l=='ta'?'முகப்புத் திரையிலிருந்து விரைவாகத் திறக்கவும்':l=='en'?'Open quickly from your home screen':'Home screen එකෙන් ඉක්මනට open කරන්න';
+  document.getElementById('pwaInstall').textContent=l=='ta'?'நிறுவு':l=='en'?'Install':'Install';}
+ function show(){if(standalone||recent)return;texts();banner.style.display='flex'}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show()});
+ var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(isIOS&&!standalone)setTimeout(function(){show();document.getElementById('pwaInstall').textContent='OK'},2500);
+ document.getElementById('pwaInstall').onclick=function(){
+   if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;banner.style.display='none'})}
+   else{var l=(typeof lang!=='undefined')?lang:'si';alert(l=='en'?'Tap Share, then Add to Home Screen.':l=='ta'?'Share ஐத் தட்டி, Add to Home Screen ஐத் தேர்ந்தெடுக்கவும்.':'Share ඔබලා Add to Home Screen තෝරන්න.');banner.style.display='none'}};
+ document.getElementById('pwaClose').onclick=function(){banner.style.display='none';try{localStorage.setItem('lookads_pwa_dismissed',Date.now())}catch(e){}};
+ window.addEventListener('appinstalled',function(){banner.style.display='none'});
+})();
+</script>
+</body></html>
