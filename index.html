@@ -78,7 +78,7 @@ main{padding:18px 14px}
 .cat .tile svg{width:30px;height:30px}
 .cat b{margin:0;font-size:14.5px;line-height:1.3;color:#1e293b}
 .cat small{margin-top:3px;font-size:12px;color:#94a3b8;font-weight:600}
-.cat.add{background:linear-gradient(150deg,#fde047,#facc15);border-color:#fde68a;justify-content:center}
+.cat.add{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(150deg,#fde047,#facc15);border-color:#fde68a}.cat.add .tile{width:48px;height:48px;margin:0;border-radius:14px;flex:none}.cat.add .addtxt{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.cat.add b{font-size:17px}
 .cat.add .tile{background:#5b21b6;color:#fff;font-size:30px;font-weight:800}
 .cat.add b{color:#3b0764}.cat.add small{color:#713f12}
 nav{padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001}
@@ -154,7 +154,7 @@ function home(){$('topbar').style.display='';
  const add=lang=='si'?'දැන්වීමක් දාන්න':lang=='ta'?'விளம்பரம் இடவும்':'Add Post';
  const free=lang=='si'?'නොමිලේ':lang=='ta'?'இலவசம்':'Free';
  $('app').innerHTML=`<h2 class="homeh">${h}</h2><div class="grid">${CATS.map(c=>`<button class="cat" onclick="browse('${c[0]}')"><span class="tile" style="background:${c[6]};color:${c[5]}">${c[1]}</span><b>${catName(c)}</b><small>${adsWord(ads.filter(a=>a.category==c[0]).length)}</small></button>`).join('')}
-<button class="cat add" onclick="addPost()"><span class="tile">+</span><b>${add}</b><small>${free}</small></button></div>`}
+<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div>`}
 let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
