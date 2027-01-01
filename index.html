@@ -172,7 +172,7 @@ function home(){$('topbar').style.display='';
  const add=lang=='si'?'දැන්වීමක් දාන්න':lang=='ta'?'விளம்பரம் இடவும்':'Add Post';
  const free=lang=='si'?'නොමිලේ':lang=='ta'?'இலவசம்':'Free';
  $('app').innerHTML=`<h2 class="homeh">${h}</h2><div class="grid">${CATS.map(c=>`<button class="cat" onclick="browse('${c[0]}')"><span class="tile" style="background:${c[6]};color:${c[5]}">${c[1]}</span><b>${catName(c)}</b><small>${adsWord(ads.filter(a=>a.category==c[0]).length)}</small></button>`).join('')}
-<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div>`}
+<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div><p style="text-align:center;color:#64748b;font-size:12.5px;margin:22px 8px 8px">Develop by #code software solution Sandaruwan Hewage, 0772620909</p>`}
 let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
@@ -627,51 +627,95 @@ function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- $('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Ad — ${cat}</h2>
+ const locSel=`<select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>`;
+ const photoLbl=`<label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>`;
+ let fields='';
+ if(cat=='vehicles')fields=`<select name="vtype"><option value="">Vehicle Type</option>${['Car','SUV/Jeep','Van','Pickup','Motorbike','Three Wheeler','Lorry','Bus','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
+ <select name="condition"><option>Brand New</option><option>Unregistered</option><option>Used</option></select>
+ <select name="brand"><option value="">Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="model" placeholder="Model"><input name="year" type="number" placeholder="Year"><input name="trim" placeholder="Trim">
+ <select name="fuel"><option value="">Fuel Type</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
+ <select name="gear"><option value="">Gear</option><option>Automatic</option><option>Manual</option></select>
+ <input name="mileage" type="number" placeholder="Mileage (km)">
+ <select name="partType"><option value="">Part Type (Spare Parts only)</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`;
+ else if(cat=='mobiles')fields=`<select name="condition"><option>Brand New</option><option>Used</option></select>
+ <select name="brand"><option value="">Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="model" placeholder="Model"><input name="storage" placeholder="Storage (e.g. 128GB)"><input name="ram" placeholder="RAM (e.g. 8GB)"><input name="warranty" placeholder="Warranty">`;
+ else if(cat=='computers')fields=`<select name="ctype"><option value="">Type</option><option>Laptop</option><option>Desktop</option><option>Gaming</option></select>
+ <select name="condition"><option>Brand New</option><option>Used</option></select>
+ <select name="brand"><option value="">Brand</option>${['HP','Dell','Lenovo','Asus','Acer','MSI','Apple','Samsung','Huawei','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="model" placeholder="Model"><input name="processor" placeholder="Processor"><input name="ram" placeholder="RAM"><input name="storage" placeholder="Storage">`;
+ $('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Ad</h2>
  <form onsubmit="publish(event,'${cat}')">
- <input name="title" required placeholder="Title">${cat=='vehicles'?`<select name="brand"><option value="">Any Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select><select name="partType"><option value="">Part Type (Spare Parts only)</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:cat=='mobiles'?`<select name="brand"><option value="">Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input name="brand" placeholder="Brand">'}<input name="model" placeholder="Model">
- <select name="condition"><option>Used</option><option>Brand New</option><option>Unregistered</option></select>
- <input name="price" type="number" required placeholder="Price (Rs)"><select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="title" required placeholder="Title">${fields}
+ <input name="price" type="number" required placeholder="Price (Rs)">${locSel}
  <input name="phone" required placeholder="Phone / WhatsApp"><textarea name="description" placeholder="Description"></textarea>
- <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ ${photoLbl}
  <button class="btn purple">Publish</button></form>`}
-function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
- if(cat=='repaircenter'){const x={id:'rc'+Date.now(),kind:f.get('kind')||'mobiles',name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||''};
+/* lookads.lk photo watermark */
+function watermarkPhoto(file){return new Promise(res=>{try{
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{try{const max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  const w=Math.max(90,c.width*0.18),h=w*0.30,px=c.width-w-12,py=c.height-h-12,r=h/2;
+  x.save();x.globalAlpha=0.55;x.fillStyle='#5b21b6';x.beginPath();
+  if(x.roundRect)x.roundRect(px,py,w,h,r);else x.rect(px,py,w,h);x.fill();
+  x.globalAlpha=0.95;x.fillStyle='#fff';x.font='bold '+Math.round(h*0.52)+'px Arial';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('lookads.lk',px+w/2,py+h/2+1);x.restore();
+  URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.85));
+ }catch(e){res(null)}};
+ img.onerror=()=>res(null);img.src=url;
+}catch(e){res(null)}})}
+async function collectPhotos(form){const out=[];
+ for(const inp of form.querySelectorAll('input[type=file][name=photos],input[type=file][name=posters]')){
+  const lim=inp.name=='posters'?3:5;
+  for(const f of [...inp.files].slice(0,lim)){const d=await watermarkPhoto(f);if(d)out.push(d)}}
+ return out}
+document.addEventListener('change',async e=>{const inp=e.target;
+ if(!inp.matches||!inp.matches('input[type=file][name=photos],input[type=file][name=posters]'))return;
+ let pv=inp.parentElement.querySelector('.wmprev');
+ if(!pv){pv=document.createElement('span');pv.className='wmprev';pv.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';inp.parentElement.appendChild(pv)}
+ pv.innerHTML='';
+ for(const f of [...inp.files].slice(0,5)){const d=await watermarkPhoto(f);if(d){const im=document.createElement('img');im.src=d;im.style.cssText='width:74px;height:74px;object-fit:cover;border-radius:10px';pv.appendChild(im)}}});
+
+async function publish(e,cat){e.preventDefault();const f=new FormData(e.target);window._wmImgs=await collectPhotos(e.target);
+ if(cat=='repaircenter'){const x={id:'rc'+Date.now(),kind:f.get('kind')||'mobiles',name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userRepair.push(x);repairCenters.push(x);try{localStorage.setItem('lookads_repaircenters',JSON.stringify(userRepair))}catch(err){}
   alert('Preview only: repair center registered on this device. Production saves to Supabase (see README).');browse(x.kind,'Repair Center');return}
- if(cat=='phoneshop'){const x={id:'ps'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||''};
+ if(cat=='phoneshop'){const x={id:'ps'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userPhoneShops.push(x);phoneShops.push(x);try{localStorage.setItem('lookads_phoneshops',JSON.stringify(userPhoneShops))}catch(err){}
   alert('Preview only: phone shop registered on this device. Production saves to Supabase (see README).');browse('mobiles','Phone Shop');return}
- if(cat=='garage'){const x={id:'gar'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),work:f.getAll('work'),hours:f.get('hours')||'',open7:!!f.get('open7'),description:f.get('description')||''};
+ if(cat=='garage'){const x={id:'gar'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),work:f.getAll('work'),hours:f.get('hours')||'',open7:!!f.get('open7'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userGarages.push(x);garages.push(x);try{localStorage.setItem('lookads_garages',JSON.stringify(userGarages))}catch(err){}
   alert('Preview only: garage registered on this device. Production saves to Supabase (see README).');browse('vehicles','Garage');return}
- if(cat=='emergency'){const x={id:'emg'+Date.now(),institute:(f.get('institute')||'').trim(),serviceType:f.get('serviceType'),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),hours:f.get('hours'),price:+f.get('price')||0,description:f.get('description')||''};
+ if(cat=='emergency'){const x={id:'emg'+Date.now(),institute:(f.get('institute')||'').trim(),serviceType:f.get('serviceType'),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),hours:f.get('hours'),price:+f.get('price')||0,description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userEmg.push(x);emgServices.push(x);try{localStorage.setItem('lookads_emg',JSON.stringify(userEmg))}catch(err){}
   alert('Preview only: emergency service registered on this device. Production saves to Supabase (see README).');browse('vehicles','Emergency Service');return}
 
- if(cat=='computershop'||cat=='vetshop'||cat=='vetdoctor'){const x={id:cat+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',emergency24:!!f.get('emergency24'),description:f.get('description')||''};
+ if(cat=='computershop'||cat=='vetshop'||cat=='vetdoctor'){const x={id:cat+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',emergency24:!!f.get('emergency24'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   const store={computershop:[userComputerShops,computerShops,'lookads_computershops','computers','Computer Shops'],vetshop:[userVetShops,vetShops,'lookads_vetshops','pets','Vet Shops'],vetdoctor:[userVetDocs,vetDocs,'lookads_vetdoctors','pets','Vet Clinic']}[cat];
   store[0].push(x);store[1].push(x);try{localStorage.setItem(store[2],JSON.stringify(store[0]))}catch(err){}
   alert('Preview only: registered on this device. Production saves to Supabase (see README).');browse(store[3],store[4]);return}
- if(cat=='institute'){const x={id:'inst'+Date.now(),name:(f.get('name')||'').trim(),type:f.get('type')||'Institute',location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),courses:f.getAll('courses'),description:f.get('description')||''};
+ if(cat=='institute'){const x={id:'inst'+Date.now(),name:(f.get('name')||'').trim(),type:f.get('type')||'Institute',location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),courses:f.getAll('courses'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userInstitutes.push(x);institutes.push(x);try{localStorage.setItem('lookads_institutes',JSON.stringify(userInstitutes))}catch(err){}
   alert('Preview only: university / institute registered on this device. Production saves to Supabase (see README).');browse('courses','University / Institute');return}
- if(cat=='courses'){const a={id:Date.now(),category:'courses',title:f.get('title'),courseType:f.get('courseType'),medium:f.get('medium'),mode:f.get('mode'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
+ if(cat=='courses'){const a={id:Date.now(),category:'courses',title:f.get('title'),courseType:f.get('courseType'),medium:f.get('medium'),mode:f.get('mode'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.book,images:window._wmImgs||[]};
   ads.unshift(a);alert('Preview only: course added on this device. Production saves to Supabase (see README).');browse('courses','Courses');return}
- if(cat=='broker'){const x={id:'br'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),description:f.get('description')||''};
+ if(cat=='broker'){const x={id:'br'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userBrokers.push(x);brokers.push(x);try{localStorage.setItem('lookads_brokers',JSON.stringify(userBrokers))}catch(err){}
   alert('Preview only: broker registered on this device. Production saves to Supabase (see README).');browse('property','Contact Broker');return}
- if(cat=='land'||cat=='building'){const a={id:Date.now(),category:'property',sub:cat=='land'?'Land Sale':'Building Rent',title:f.get('title'),perches:+f.get('perches')||null,sqft:+f.get('sqft')||null,floors:+f.get('floors')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.land};
+ if(cat=='land'||cat=='building'){const a={id:Date.now(),category:'property',sub:cat=='land'?'Land Sale':'Building Rent',title:f.get('title'),perches:+f.get('perches')||null,sqft:+f.get('sqft')||null,floors:+f.get('floors')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.land,images:window._wmImgs||[]};
   ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');browse('property',a.sub);return}
- if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
+ if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.book,images:window._wmImgs||[]};
   ads.unshift(a);alert('Preview only: added on this device. Production saves to Supabase (see README).');browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
- if(cat=='jobs'){const a={id:Date.now(),category:'jobs',title:f.get('title'),jobType:f.get('jobType'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.job};
+ if(cat=='jobs'){const a={id:Date.now(),category:'jobs',title:f.get('title'),jobType:f.get('jobType'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.job,images:window._wmImgs||[]};
   ads.unshift(a);userJobs.unshift(a);try{localStorage.setItem('lookads_jobs',JSON.stringify(userJobs))}catch(err){}alert('Preview only: job ad added on this device. Production saves to Supabase (see README).');browse('jobs');return}
  if(cat=='pets'){const a={id:Date.now(),category:'pets',title:f.get('title'),petType:f.get('petType'),breed:(f.get('breed')=='Other'&&(f.get('breedNew')||'').trim())?(f.get('breedNew')||'').trim():f.get('breed'),ageMonths:+f.get('ageMonths')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:f.get('petType')=='Cat'?IMG.cat:IMG.dog};
   ads.unshift(a);userPets.unshift(a);try{localStorage.setItem('lookads_pets',JSON.stringify(userPets))}catch(err){}alert('Preview only: pet ad added on this device. Production saves to Supabase (see README).');browse('pets','Pets');return}
- const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),partType:f.get('partType')||'',model:f.get('model'),condition:f.get('condition'),
+ const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand')||'',partType:f.get('partType')||'',model:f.get('model')||'',condition:f.get('condition')||'',vtype:f.get('vtype')||'',type:f.get('vtype')||f.get('ctype')||'',year:+f.get('year')||null,trim:f.get('trim')||'',fuel:f.get('fuel')||'',gear:f.get('gear')||'',mileage:+f.get('mileage')||null,storage:f.get('storage')||'',ram:f.get('ram')||'',warranty:f.get('warranty')||'',processor:f.get('processor')||'',
  price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description'),seller:'You',date:'Today',views:0,
- image:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'};
+ image:(window._wmImgs&&window._wmImgs[0])||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',images:window._wmImgs||[]};
  ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');detail(a.id)}
 $('q').addEventListener('input',()=>{if($('app').querySelector('.grid'))return});
 home();
