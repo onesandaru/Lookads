@@ -174,7 +174,7 @@ function home(){$('topbar').style.display='';updateUserCount();
  const add=lang=='si'?'දැන්වීමක් දාන්න':lang=='ta'?'விளம்பரம் இடவும்':'Add Post';
  const free=lang=='si'?'නොමිලේ':lang=='ta'?'இலவசம்':'Free';
  $('app').innerHTML=`<h2 class="homeh">${h}</h2><div class="grid">${CATS.map(c=>`<button class="cat" onclick="browse('${c[0]}')"><span class="tile" style="background:${c[6]};color:${c[5]}">${c[1]}</span><b>${catName(c)}</b><small>${adsWord(ads.filter(a=>a.category==c[0]).length)}</small></button>`).join('')}
-<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div><p style="text-align:center;color:#64748b;font-size:12.5px;margin:22px 8px 2px">Develop by #code software solution Sandaruwan Hewage, 0772620909</p><p style="text-align:center;color:#64748b;font-size:12.5px;margin:2px 8px 8px">© 2027 lookads.lk. All rights reserved.</p>`}
+<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div><p style="text-align:center;color:#64748b;font-size:12.5px;margin:22px 8px 2px">Developed by #code software solution Sandaruwan Hewage, 0772620909</p><p style="text-align:center;color:#64748b;font-size:12.5px;margin:2px 8px 8px">© 2027 lookads.lk. All rights reserved.</p>`}
 let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
