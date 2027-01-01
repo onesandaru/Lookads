@@ -53,6 +53,13 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 .call{background:var(--p)}.wa{background:#22c55e}
 form{display:grid;gap:10px;background:#fff;padding:16px;border-radius:16px}form input,form select,form textarea{padding:12px;border:1px solid #e2e8f0;border-radius:10px;font:inherit}
 .hidden{display:none}.back{background:none;border:0;font:inherit;font-weight:800;color:var(--p);cursor:pointer;padding:8px 0}
+/* lookads-pagehead-v1 : Back left, title centred, category icon top-right */
+.pagehead{display:grid;grid-template-columns:78px 1fr 78px;align-items:center;gap:6px;margin:0 0 12px;min-height:48px}
+.pagehead .back{justify-self:start;text-align:left;white-space:nowrap}
+.pagehead h2{margin:0;text-align:center;font-size:22px;line-height:1.3;overflow-wrap:anywhere}
+.pagehead .htile{justify-self:end;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
+.pagehead .htile svg{width:25px;height:25px}
+@media(max-width:380px){.pagehead{grid-template-columns:70px 1fr 70px}.pagehead h2{font-size:20px}}
 
 /* lookads-first-design-v1 : original Space home */
 header{position:relative;background:linear-gradient(160deg,#3b0764,#5b21b6 70%,#6d28d9);padding:14px 16px 16px;border-radius:0 0 22px 22px;box-shadow:0 6px 20px #3b076433}
@@ -139,6 +146,26 @@ const LOCS=['Sri Lanka','Colombo','Kandy','Gampaha','Kurunegala','Galle','Matara
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function setLang(l){lang=l;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));$('q').placeholder=l=='si'?'දැන්වීම් සොයන්න…':l=='ta'?'விளம்பரங்களைத் தேடுங்கள்…':'Search ads…';home()}
 function catName(c){return lang=='si'?c[3]:lang=='ta'?c[4]:c[2]}
+/* lookads-pagehead-v1 helper */
+const HEAD_ICONS={
+emergency:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M6 16a6 6 0 0112 0"/><path d="M4 16h16v3H4z"/><path d="M12 10v4M10 12h4"/></svg>','#dc2626','#fee2e2'],
+garage:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 00-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 006-6L14 13l-3-3z"/></svg>','#b45309','#fef3c7'],
+phoneshop:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10"/><path d="M4 10a2.5 2.5 0 005 0 2.5 2.5 0 005 0 2.5 2.5 0 005 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4h4v4"/></svg>','#2563eb','#e3ecfe'],
+computershop:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19M9.5 19.5l.8-4M14.5 19.5l-.8-4"/></svg>','#a21caf','#fae8ff'],
+repaircenter:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>','#0891b2','#cffafe'],
+vetshop:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 016 0V8"/><circle cx="12" cy="14" r="1.6"/></svg>','#0d9488','#ccfbf1'],
+vetdoctor:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-10a7 7 0 0114 0c0 5.4-7 10-7 10z"/><path d="M12 8v6M9 11h6"/></svg>','#e11d48','#ffe4e6'],
+building:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a1 1 0 011-1h8a1 1 0 011 1v16"/><path d="M15 9h3a1 1 0 011 1v11"/><path d="M3 21h18"/><path d="M8.5 8h2M8.5 12h2M8.5 16h2"/></svg>','#475569','#e2e8f0'],
+broker:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><path d="M16 5.5a3.2 3.2 0 010 5.8M17.5 15.5c1.7.7 2.7 2.1 3 4.5"/></svg>','#c2452d','#fdeae5'],
+institute:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6 11.8V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.2"/><path d="M21.5 9.5V15"/></svg>','#6d28d9','#ede9fe'],
+land:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/></svg>','#c2452d','#fdeae5'],
+search:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>','#5b21b6','#ede9fe'],
+add:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>','#3b0764','#fde047'],
+myads:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0112 6a4.6 4.6 0 018.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/></svg>','#db2777','#fce7f3'],
+account:['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>','#5b21b6','#ede9fe']};
+HEAD_ICONS.vetclinic=HEAD_ICONS.vetdoctor;HEAD_ICONS.property=HEAD_ICONS.land;
+function headTile(key){const c=CATS.find(x=>x[0]==key);const ic=c?[c[1],c[5],c[6]]:(HEAD_ICONS[key]||HEAD_ICONS.other||[CATS[CATS.length-1][1],CATS[CATS.length-1][5],CATS[CATS.length-1][6]]);return `<span class="htile" style="background:${ic[2]};color:${ic[1]}">${ic[0]}</span>`}
+function pageHead(onclick,title,key){return `<div class="pagehead"><button class="back" onclick="${onclick}">← Back</button><h2>${title}</h2>${headTile(key)}</div>`}
 function adsWord(n){return lang=='si'?n+' දැන්වීම්':lang=='ta'?n+' விளம்பரங்கள்':n+' ads'}
 let userCount=null;
 function updateUserCount(){const el=$('userCount');if(!el)return;if(userCount==null){el.style.display='none';el.textContent='Users: —'}else{el.style.display='';el.textContent='Users: '+Number(userCount).toLocaleString()}}
@@ -152,7 +179,7 @@ let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
  let list=ads.filter(a=>(!q||(a.title+' '+(a.subject||'')+' '+(a.brand||'')+' '+(a.model||'')+' '+a.location).toLowerCase().includes(q))&&(homeLoc=='Any Location'||homeLoc=='Sri Lanka'||a.location==homeLoc));
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc($('q').value||'Search')}</h2><p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;window.scrollTo(0,0)}
+ $('app').innerHTML=`${pageHead('home()',esc($('q').value||'Search'),'search')}<p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;window.scrollTo(0,0)}
 const VBRANDS=['Toyota','Honda','Nissan','Suzuki','Mitsubishi','Mazda','Hyundai','Kia','BMW','Mercedes-Benz','Audi','Volkswagen','Ford','Isuzu','Tata','Mahindra','Daihatsu','Subaru','Peugeot','Renault','Land Rover','Jeep','Bajaj','TVS','Yamaha','Hero','Other'];
 const PBRANDS=['Samsung','Apple','Xiaomi','Redmi','Oppo','Vivo','Realme','Huawei','Honor','Nokia','Sony','LG','OnePlus','Google Pixel','Motorola','Infinix','Tecno','Itel','ZTE','Alcatel','Other'];
 const PET_TYPES=['Dog','Cat','Bird','Fish','Rabbit','Other'];
@@ -225,7 +252,7 @@ function browse(cat,sub){
  $('topbar').style.display='none';updateUserCount();
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
  const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';const isLand=cat=='property'&&(!sub||sub=='Land Sale');const isBroker=cat=='property'&&sub=='Contact Broker';const isBuilding=cat=='property'&&sub=='Building Rent';const isCourse=cat=='courses'&&(!sub||sub=='Courses');const isInstitute=cat=='courses'&&sub=='University / Institute';const isPets=cat=='pets'&&(!sub||sub=='Pets');const isJobs=cat=='jobs';const isLocOnly=cat=='agriculture'||cat=='other'||cat=='home';
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
+ $('app').innerHTML=`${pageHead('home()',esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat])),cat)}
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
  ${isInstitute?`<select id="fInstName"><option value="">Any Name</option>${instituteDirNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>
@@ -389,7 +416,7 @@ function card(a){return `<button class="card" onclick="detail('${a.id}')"><img s
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
  const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Subject',a.subject],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
- $('app').innerHTML=`<div class="detail"><button class="back" onclick="browse('${a.category}')">← Back to results</button>
+ $('app').innerHTML=`<div class="detail">${pageHead("browse('"+a.category+"')",esc(catName(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
  <div class="chips">${[a.year,a.fuel,a.gear,a.mileage?a.mileage+' km':''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
@@ -408,14 +435,14 @@ function toggleFav(id,el){favs.has(id)?favs.delete(id):favs.add(id);localStorage
 function myAds(){if(typeof sbUser==='function'&&sbUser()){sbMyAds();return}$('topbar').style.display='none';const l=ads.filter(a=>favs.has(a.id));
  let pend=[];try{pend=JSON.parse(localStorage.getItem('lookads_pending')||'[]')}catch(e){}
  const pendHtml=pend.length?`<h3>${lang=='ta'?'அங்கீகாரத்திற்காக காத்திருக்கிறது':lang=='en'?'Pending approval':'Approval එක බලාපොරොත්තුවෙන්'}</h3>`+pend.map(x=>`<p class="meta">⏳ ${esc(x.title||'')} — ${lang=='ta'?'அங்கீகாரத்திற்குப் பிறகு தளத்தில் தோன்றும்':lang=='en'?'will appear on the site after approval':'Approval එකෙන් පසු site එකේ පේනවා'}</p>`).join(''):'';
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>My Ads / Saved</h2>${pendHtml}<div class="results">${l.map(card).join('')||emptyMsg()}</div>
+ $('app').innerHTML=`${pageHead('home()','My Ads / Saved','myads')}${pendHtml}<div class="results">${l.map(card).join('')||emptyMsg()}</div>
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;$('topbar').style.display='none';
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
+ $('app').innerHTML=`${pageHead('home()','Add Post','add')}
  <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="tile" style="background:${c[6]};color:${c[5]}">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="tile" style="background:#fee2e2;color:#dc2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M6 16a6 6 0 0112 0"/><path d="M4 16h16v3H4z"/><path d="M12 10v4M10 12h4"/></svg></span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="tile" style="background:#fef3c7;color:#b45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 00-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 006-6L14 13l-3-3z"/></svg></span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="tile" style="background:#e3ecfe;color:#2563eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10"/><path d="M4 10a2.5 2.5 0 005 0 2.5 2.5 0 005 0 2.5 2.5 0 005 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4h4v4"/></svg></span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="tile" style="background:#cffafe;color:#0891b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="tile" style="background:#fae8ff;color:#a21caf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19M9.5 19.5l.8-4M14.5 19.5l-.8-4"/></svg></span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="tile" style="background:#ccfbf1;color:#0d9488"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 016 0V8"/><circle cx="12" cy="14" r="1.6"/></svg></span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="tile" style="background:#ffe4e6;color:#e11d48"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-10a7 7 0 0114 0c0 5.4-7 10-7 10z"/><path d="M12 8v6M9 11h6"/></svg></span><b>Vet Clinic</b></button><button class="cat" onclick="postForm('building')"><span class="tile" style="background:#e2e8f0;color:#475569"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a1 1 0 011-1h8a1 1 0 011 1v16"/><path d="M15 9h3a1 1 0 011 1v11"/><path d="M3 21h18"/><path d="M8.5 8h2M8.5 12h2M8.5 16h2"/></svg></span><b>Building Rent</b></button><button class="cat" onclick="postForm('broker')"><span class="tile" style="background:#fdeae5;color:#c2452d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><path d="M16 5.5a3.2 3.2 0 010 5.8M17.5 15.5c1.7.7 2.7 2.1 3 4.5"/></svg></span><b>Broker</b></button><button class="cat" onclick="postForm('institute')"><span class="tile" style="background:#ede9fe;color:#6d28d9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6 11.8V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.2"/><path d="M21.5 9.5V15"/></svg></span><b>University / Institute</b></button></div>
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
 
-function dirForm(kind,title,namePh,services,extra){return `<button class="back" onclick="addPost()">← Back</button><h2>${title}</h2>
+function dirForm(kind,title,namePh,services,extra){return `${pageHead('addPost()',title,kind)}
  <form onsubmit="publish(event,'${kind}')">
  <input name="name" required placeholder="${namePh}">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -427,7 +454,7 @@ function dirForm(kind,title,namePh,services,extra){return `<button class="back" 
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`}
-function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;if(cat=='broker'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Broker</h2>
+function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;if(cat=='broker'){$('app').innerHTML=`${pageHead('addPost()','Register Broker','broker')}
  <form onsubmit="publish(event,'broker')">
  <input name="name" required placeholder="Broker Name">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -436,7 +463,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- if(cat=='property'||cat=='land'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Land Sale Ad</h2>
+ if(cat=='property'||cat=='land'){$('app').innerHTML=`${pageHead('addPost()','Post Land Sale Ad','land')}
  <form onsubmit="publish(event,'land')">
  <input name="title" required placeholder="Title">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -446,7 +473,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`;return}
- if(cat=='building'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Building Rent Ad</h2>
+ if(cat=='building'){$('app').innerHTML=`${pageHead('addPost()','Post Building Rent Ad','building')}
  <form onsubmit="publish(event,'building')">
  <input name="title" required placeholder="Title">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -460,7 +487,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  if(cat=='computershop'){$('app').innerHTML=dirForm('computershop','Register Computer Shop','Shop Name',COMPUTER_SERVICES);return}
  if(cat=='vetshop'){$('app').innerHTML=dirForm('vetshop','Register Vet Shop','Shop Name',VETSHOP_SERVICES);return}
  if(cat=='vetdoctor'){$('app').innerHTML=dirForm('vetdoctor','Register Vet Clinic','Clinic Name',VETDOC_SERVICES,'<label style="display:block"><input type="checkbox" name="emergency24" value="1"> 24h Emergency</label>');return}
- if(cat=='institute'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register University / Institute</h2>
+ if(cat=='institute'){$('app').innerHTML=`${pageHead('addPost()','Register University / Institute','institute')}
  <form onsubmit="publish(event,'institute')">
  <input name="name" required placeholder="University / Institute Name">
  <select name="type"><option>University</option><option>Institute</option></select>
@@ -471,7 +498,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- if(cat=='courses'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Course Ad</h2>
+ if(cat=='courses'){$('app').innerHTML=`${pageHead('addPost()','Post Course Ad','courses')}
  <form onsubmit="publish(event,'courses')">
  <input name="title" required placeholder="Course Title">
  <select name="courseType">${COURSE_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
@@ -483,7 +510,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`;return}
- if(cat=='teachers'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Teacher</h2>
+ if(cat=='teachers'){$('app').innerHTML=`${pageHead('addPost()','Register Teacher','teachers')}
  <form onsubmit="publish(event,'teachers')">
  <input name="title" required placeholder="Teacher Name">
  ${subjectSelect('teachers','pSubjectNew')}
@@ -498,7 +525,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <label>Teacher Photo (last step)<input name="photos" type="file" accept="image/*"></label>
  <label>Posters (up to 3, last step)<input name="posters" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- if(cat=='tuition'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Add Tuition Class</h2>
+ if(cat=='tuition'){$('app').innerHTML=`${pageHead('addPost()','Add Tuition Class','tuition')}
  <form onsubmit="publish(event,'tuition')">
  <input name="title" required placeholder="Class Title">
  ${subjectSelect('tuition','cSubjectNew')}
@@ -510,7 +537,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`;return}
- if(cat=='jobs'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Job Ad</h2>
+ if(cat=='jobs'){$('app').innerHTML=`${pageHead('addPost()','Post Job Ad','jobs')}
  <form onsubmit="publish(event,'jobs')">
  <input name="title" required placeholder="Job Title">
  <select name="jobType"><option>Temporary</option><option>Permanent</option></select>
@@ -520,7 +547,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`;return}
- if(cat=='pets'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Pet Ad</h2>
+ if(cat=='pets'){$('app').innerHTML=`${pageHead('addPost()','Post Pet Ad','pets')}
  <form onsubmit="publish(event,'pets')">
  <input name="title" required placeholder="Title">
  <select name="petType" onchange="updatePostBreed('pBreed',this.value)">${PET_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
@@ -533,7 +560,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`;return}
- if(cat=='repaircenter'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Repair Center</h2>
+ if(cat=='repaircenter'){$('app').innerHTML=`${pageHead('addPost()','Register Repair Center','repaircenter')}
  <form onsubmit="publish(event,'repaircenter')">
  <input name="name" required placeholder="Repair Center Name">
  <select name="kind"><option value="mobiles">Mobile Repair</option><option value="computers">Computer Repair</option></select>
@@ -545,7 +572,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- if(cat=='phoneshop'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Phone Shop</h2>
+ if(cat=='phoneshop'){$('app').innerHTML=`${pageHead('addPost()','Register Phone Shop','phoneshop')}
  <form onsubmit="publish(event,'phoneshop')">
  <input name="name" required placeholder="Shop Name">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -556,7 +583,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- if(cat=='garage'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Garage</h2>
+ if(cat=='garage'){$('app').innerHTML=`${pageHead('addPost()','Register Garage','garage')}
  <form onsubmit="publish(event,'garage')">
  <input name="name" required placeholder="Garage Name">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -568,7 +595,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`;return}
- if(cat=='emergency'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Emergency Service</h2>
+ if(cat=='emergency'){$('app').innerHTML=`${pageHead('addPost()','Register Emergency Service','emergency')}
  <form onsubmit="publish(event,'emergency')">
  <input name="institute" required placeholder="Institute Name">
  <select name="serviceType">${EMG_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
@@ -598,7 +625,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <select name="condition"><option>Brand New</option><option>Used</option></select>
  <select name="brand"><option value="">Brand</option>${['HP','Dell','Lenovo','Asus','Acer','MSI','Apple','Samsung','Huawei','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
  <input name="model" placeholder="Model"><input name="processor" placeholder="Processor"><input name="ram" placeholder="RAM"><input name="storage" placeholder="Storage">`;
- $('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Ad</h2>
+ $('app').innerHTML=`${pageHead('addPost()','Post Ad',cat)}
  <form onsubmit="publish(event,'${cat}')">
  <input name="title" required placeholder="Title">${fields}
  <input name="price" type="number" required placeholder="Price (Rs)">${locSel}
@@ -1047,8 +1074,7 @@ function accountPage(mode,msg){
     const md=u.user_metadata||{};
     const nm=(sbProfile&&sbProfile.display_name)||md.name||u.email;
     const ph=(sbProfile&&sbProfile.phone)||md.phone||'';
-    $('app').innerHTML=`<button class="back" onclick="home()">← Back</button>
-     <h2>${t.welcome}, ${esc(nm)} 👋</h2>
+    $('app').innerHTML=`${pageHead('home()',t.welcome+', '+esc(nm)+' 👋','account')}
      <div style="background:#fff;border-radius:16px;padding:16px;display:grid;gap:8px">
       <p class="meta" style="margin:0">📧 ${esc(u.email||'')}</p>
       ${ph?`<p class="meta" style="margin:0">📞 ${esc(ph)}</p>`:''}
@@ -1060,8 +1086,7 @@ function accountPage(mode,msg){
   }
   mode=mode||'login';
   const isReg=mode==='register';
-  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button>
-   <h2>${isReg?t.register:t.login}</h2>
+  $('app').innerHTML=`${pageHead('home()',isReg?t.register:t.login,'account')}
    ${msg?`<p class="warn" style="background:#fef3c7;color:#92400e">${esc(msg)}</p>`:''}
    <form onsubmit="return ${isReg?'sbRegister(event)':'sbLogin(event)'}">
     ${isReg?`<input id="acName" required placeholder="${t.name}" autocomplete="name">
@@ -1131,7 +1156,7 @@ function sbPrefill(){
 }
 async function sbMyAds(){
   const t=sbT();$('topbar').style.display='none';window.scrollTo(0,0);
-  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>${t.myAds}</h2><p class="meta">${t.wait}</p>`;
+  $('app').innerHTML=`${pageHead('home()',t.myAds,'myads')}<p class="meta">${t.wait}</p>`;
   await sbEnsureSession();
   const u=sbUser();if(!u){accountPage('login',t.need);return}
   let mine=[],myList=[];
@@ -1154,7 +1179,7 @@ async function sbMyAds(){
      <h3>${esc(l.name)}</h3><div class="meta">${stBadge(l.status)} 📍 ${esc(l.location||'')}</div>
     </div></div>`).join(''):'';
   const saved=ads.filter(a=>favs.has(a.id));
-  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>${t.myAds}</h2>
+  $('app').innerHTML=`${pageHead('home()',t.myAds,'myads')}
    <div class="results">${myHtml}</div>${listHtml}
    <h3>${t.saved}</h3><div class="results">${saved.map(card).join('')||emptyMsg()}</div>`;
 }
