@@ -94,9 +94,7 @@ nav button.on{color:var(--p)}
 <main id="app"></main>
 <nav><button class="on" onclick="home()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>Home</button><button onclick="browse('vehicles')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>Search</button><button class="plus" aria-label="Add Post" onclick="addPost()">+</button><button onclick="myAds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0112 6a4.6 4.6 0 018.5 3.6c0 3.7-3.5 6.9-8.5 10.9z'/></svg>My Ads</button><button onclick="home()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg>Account</button></nav>
 <script>
-// Sample/preview data only — clearly badged "Sample" in UI. Replace with Supabase rows in production.
-// Original Space counts at packaging: 37 ads, 37 ad_images, 21 directory listings
-// (garages 2, emergency 2, phone_shops 2, computer_shops 2, repair_centers 4, vet_doctors 2, vet_shops 2, brokers 2, education_institutes 3).
+// Ads/listings start empty; user-posted data loads from localStorage until backend is wired.
 const IMG={
  car:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',
  suv:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800',
@@ -109,40 +107,13 @@ const IMG={
  cat:'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=800',
  book:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800',
  job:'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=800'};
-const SAMPLE_ADS=[
- {id:1,category:'vehicles',title:'Honda Vezel Hybrid 2018 (Used)',brand:'Honda',model:'Vezel',year:2018,vehicleType:'SUV/Jeep',condition:'Used',fuel:'Hybrid',gear:'Automatic',engine:1500,mileage:85000,price:9850000,location:'Kandy',phone:'0772620909',seller:'Sample Seller',date:'Today',views:128,featured:true,sample:true,image:IMG.suv,description:'Sample ad for preview. Hybrid battery checked, service records available.'},
- {id:2,category:'vehicles',title:'Toyota Aqua 2017 (Used)',brand:'Toyota',model:'Aqua',year:2017,vehicleType:'Car',condition:'Used',fuel:'Hybrid',gear:'Automatic',engine:1500,mileage:102000,price:7200000,location:'Colombo',phone:'0772620909',seller:'Sample Seller',date:'Today',views:96,sample:true,image:IMG.car,description:'Sample ad for preview.'},
- {id:3,category:'vehicles',title:'Suzuki Wagon R 2019 (Used)',brand:'Suzuki',model:'Wagon R',year:2019,vehicleType:'Car',condition:'Used',fuel:'Petrol',gear:'Automatic',engine:660,mileage:64000,price:5650000,location:'Kurunegala',phone:'0772620909',seller:'Sample Seller',date:'Yesterday',views:54,sample:true,image:IMG.car,description:'Sample ad for preview.'},
- {id:4,category:'vehicles',title:'Nissan Caravan Van (Used)',brand:'Nissan',model:'Caravan',year:2015,vehicleType:'Van',condition:'Used',fuel:'Diesel',gear:'Manual',engine:2500,mileage:145000,price:8900000,location:'Gampaha',phone:'0772620909',seller:'Sample Seller',date:'Yesterday',views:41,sample:true,image:IMG.van,description:'Sample ad for preview.'},
- {id:5,category:'vehicles',title:'Honda Dio Scooter (Used)',brand:'Honda',model:'Dio',year:2020,vehicleType:'Motorbike',condition:'Used',fuel:'Petrol',gear:'Automatic',engine:110,mileage:21000,price:485000,location:'Kandy',phone:'0772620909',seller:'Sample Seller',date:'2 days ago',views:33,sample:true,image:IMG.bike,description:'Sample ad for preview.'},
- {id:6,category:'mobiles',title:'Samsung Galaxy Phone (Used)',brand:'Samsung',model:'Galaxy',condition:'Used',price:68500,location:'Kandy',phone:'0772620909',seller:'City Phone Shop (Sample)',date:'Today',views:77,sample:true,image:IMG.phone,description:'Sample ad for preview. Warranty available.'},
- {id:7,category:'computers',title:'HP Laptop Core i5 (Used)',brand:'HP',model:'ProBook',condition:'Used',price:145000,location:'Colombo',phone:'0772620909',seller:'Sample Shop',date:'Today',views:62,sample:true,image:IMG.laptop,description:'Sample ad for preview. 16GB RAM, 512GB SSD.'},
- {id:8,category:'property',sub:'Land Sale',perches:10,title:'Land for Sale — 10 Perches',condition:'',price:8500000,location:'Kandy',phone:'0772620909',seller:'Sample Broker',date:'Today',views:88,sample:true,image:IMG.land,description:'Sample ad for preview. Clear deeds, water and electricity.'},
- {id:9,category:'pets',petType:'Dog',breed:'German Shepherd',ageMonths:2,title:'German Shepherd Puppy for Sale (Sample)',condition:'',price:45000,location:'Galle',phone:'0772620909',seller:'Sample Seller',date:'Yesterday',views:120,sample:true,image:IMG.dog,description:'Sample ad for preview. Vaccinated, 2 months old.'},
- {id:10,category:'tuition',title:'A/L ICT Tuition Class — Kandy',condition:'',price:3000,location:'Kandy',phone:'0772620909',seller:'Sample Teacher',date:'Today',views:210,sample:true,image:IMG.book,classType:'Hall Class',town:'Kandy',description:'Sample ad for preview. Hall class, monthly fee.'},
- {id:11,category:'courses',title:'Computer Course — Certificate (Sample)',courseType:'ICT / Computer Science',medium:'English',mode:'Physical',condition:'',price:35000,location:'Colombo',phone:'0770000000',seller:'Sample Institute',date:'Today',views:45,sample:true,image:IMG.book,description:'Sample course. ICT certificate, English medium, physical classes in Colombo.'},
- {id:31,category:'courses',title:'AI / Machine Learning Course (Sample)',courseType:'AI / Machine Learning',medium:'Sinhala',mode:'Online',condition:'',price:45000,location:'Kandy',phone:'0770000000',seller:'Sample Institute',date:'Today',views:60,sample:true,image:IMG.book,description:'Sample course. AI and Machine Learning, Sinhala medium, online.'},
- {id:32,category:'courses',title:'English Language Course (Sample)',courseType:'English Language',medium:'English',mode:'Blended',condition:'',price:25000,location:'Gampaha',phone:'0770000000',seller:'Sample Institute',date:'Yesterday',views:33,sample:true,image:IMG.book,description:'Sample course. English language, blended online and physical.'},
- {id:13,category:'teachers',title:'ICT Teacher — A/L & O/L (Sample)',medium:'Sinhala',grade:'A/L',mode:'Individual',condition:'',price:2500,location:'Kandy',town:'Kandy',phone:'0770000000',seller:'Sample Teacher',date:'Today',views:64,sample:true,image:IMG.book,description:'Sample teacher profile. Individual ICT classes, Sinhala medium.'},
- {id:14,category:'teachers',title:'Mathematics Teacher — Grade 10/11 (Sample)',medium:'English',grade:'11',mode:'Group',condition:'',price:2000,location:'Colombo',town:'Colombo',phone:'0770000000',seller:'Sample Teacher',date:'Today',views:41,sample:true,image:IMG.book,description:'Sample teacher profile. Group mathematics classes, English medium.'},
- {id:15,category:'teachers',title:'Science Teacher — Scholarship (Sample)',medium:'Sinhala',grade:'Scholarship',mode:'Group',condition:'',price:1500,location:'Gampaha',town:'Gampaha',phone:'0770000000',seller:'Sample Teacher',date:'Yesterday',views:29,sample:true,image:IMG.book,description:'Sample teacher profile. Scholarship science classes.'},
- {id:16,category:'tuition',title:'Grade 11 ICT Group Class (Sample)',classType:'Group Class',condition:'',price:2000,location:'Colombo',town:'Colombo',phone:'0770000000',seller:'Sample Institute',date:'Today',views:38,sample:true,image:IMG.book,description:'Sample ad for preview. Group class, monthly fee.'},
- {id:17,category:'tuition',title:'A/L Physics Hall Class (Sample)',classType:'Hall Class',condition:'',price:3500,location:'Gampaha',town:'Gampaha',phone:'0770000000',seller:'Sample Institute',date:'Yesterday',views:52,sample:true,image:IMG.book,description:'Sample ad for preview. Hall class, monthly fee.'},
- {id:18,category:'property',sub:'Land Sale',perches:6,title:'Land for Sale — 6 Perches (Sample)',condition:'',price:12000000,location:'Colombo',phone:'0770000000',seller:'Sample Broker',date:'Today',views:45,sample:true,image:IMG.land,description:'Sample land ad. Residential land, clear deeds.'},
- {id:19,category:'property',sub:'Building Rent',sqft:2400,floors:2,title:'Building for Rent — Kandy (Sample)',condition:'',price:150000,location:'Kandy',phone:'0770000000',seller:'Sample Broker',date:'Today',views:52,sample:true,image:IMG.land,description:'Sample building rent ad. 2 floors, parking available.'},
- {id:20,category:'property',sub:'Building Rent',sqft:5000,floors:5,title:'Building for Rent — Colombo (Sample)',condition:'',price:350000,location:'Colombo',phone:'0770000000',seller:'Sample Broker',date:'Yesterday',views:61,sample:true,image:IMG.land,description:'Sample building rent ad. 5 floors, lift available.'},
- {id:33,category:'pets',petType:'Cat',breed:'Persian',ageMonths:3,title:'Persian Kitten for Sale (Sample)',condition:'',price:35000,location:'Colombo',phone:'0770000000',seller:'Sample Seller',date:'Today',views:48,sample:true,image:IMG.cat,description:'Sample pet ad. Persian kitten, 3 months old, vaccinated.'},
- {id:12,category:'jobs',jobType:'Permanent',title:'Sales Assistant Wanted (Sample)',condition:'',price:65000,location:'Colombo',phone:'0770000000',seller:'Sample Company',date:'Today',views:39,sample:true,image:IMG.job,description:'Sample job ad. Permanent position, monthly salary.'},
- {id:35,category:'agriculture',title:'Organic Vegetables for Sale (Sample)',condition:'',price:500,location:'Kandy',phone:'0770000000',seller:'Sample Farmer',date:'Today',views:22,sample:true,image:IMG.land,description:'Sample agriculture ad. Fresh organic vegetables, wholesale and retail.'},
- {id:37,category:'home',title:'Garden Furniture Set (Sample)',condition:'',price:85000,location:'Kandy',phone:'0770000000',seller:'Sample Seller',date:'Today',views:15,sample:true,image:IMG.land,description:'Sample home and garden ad. Garden furniture set for sale.'},
- {id:36,category:'other',title:'General Items for Sale (Sample)',condition:'',price:5000,location:'Colombo',phone:'0770000000',seller:'Sample Seller',date:'Today',views:18,sample:true,image:IMG.book,description:'Sample ad for preview. General items for sale.'},
- {id:34,category:'jobs',jobType:'Temporary',title:'Temporary Data Entry Assistant (Sample)',condition:'',price:45000,location:'Kandy',phone:'0770000000',seller:'Sample Company',date:'Today',views:27,sample:true,image:IMG.job,description:'Sample job ad. Temporary position for 3 months.'}
-];
-if(typeof module!=='undefined')module.exports={SAMPLE_ADS};
+const SEED_ADS=[];
+if(typeof module!=='undefined')module.exports={SEED_ADS};
 
 </script>
 <script>
-let lang='si', ads=[...SAMPLE_ADS], favs=new Set(JSON.parse(localStorage.getItem('lookads_favs')||'[]'));
+function emptyMsg(){return '<p>'+(lang=='ta'?'இன்னும் விளம்பரங்கள் இல்லை.':lang=='en'?'No ads yet.':'තවම දැන්වීම් නැත.')+'</p>'}
+let lang='si', ads=[...SEED_ADS], favs=new Set(JSON.parse(localStorage.getItem('lookads_favs')||'[]'));
 let userPets=[];try{userPets=JSON.parse(localStorage.getItem('lookads_pets')||'[]');ads=[...userPets,...ads]}catch(e){}
 let userJobs=[];try{userJobs=JSON.parse(localStorage.getItem('lookads_jobs')||'[]');ads=[...userJobs,...ads]}catch(e){}
 const CATS=[
@@ -177,7 +148,7 @@ let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
  let list=ads.filter(a=>(!q||(a.title+' '+(a.brand||'')+' '+(a.model||'')+' '+a.location).toLowerCase().includes(q))&&(homeLoc=='Any Location'||homeLoc=='Sri Lanka'||a.location==homeLoc));
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc($('q').value||'Search')}</h2><p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||'<p class="meta">No ads found</p>'}</div>`;window.scrollTo(0,0)}
+ $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc($('q').value||'Search')}</h2><p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;window.scrollTo(0,0)}
 const VBRANDS=['Toyota','Honda','Nissan','Suzuki','Mitsubishi','Mazda','Hyundai','Kia','BMW','Mercedes-Benz','Audi','Volkswagen','Ford','Isuzu','Tata','Mahindra','Daihatsu','Subaru','Peugeot','Renault','Land Rover','Jeep','Bajaj','TVS','Yamaha','Hero','Other'];
 const PBRANDS=['Samsung','Apple','Xiaomi','Redmi','Oppo','Vivo','Realme','Huawei','Honor','Nokia','Sony','LG','OnePlus','Google Pixel','Motorola','Infinix','Tecno','Itel','ZTE','Alcatel','Other'];
 const PET_TYPES=['Dog','Cat','Bird','Fish','Rabbit','Other'];
@@ -190,88 +161,58 @@ const PART_TYPES=['Engine','Gearbox','Suspension','Brake','Steering','Electrical
 const PART_KW={'Tyre & Wheel':['tyre','tire','wheel','rim'],'Body Parts':['body','door','bumper','bonnet','fender'],'Lights':['light','headlight','lamp'],'Seat & Interior':['seat','interior','dashboard'],'AC':['ac','air condition','compressor'],'Gearbox':['gearbox','transmission'],'Electrical':['electrical','wiring','ecu'],'Starter Motor':['starter'],'Shock Absorber':['shock']};
 function partMatch(a,t){const txt=((a.partType||'')+' '+a.title+' '+(a.description||'')).toLowerCase();if((a.partType||'').toLowerCase()==t.toLowerCase())return true;const kw=PART_KW[t]||[t.toLowerCase()];return kw.some(k=>txt.includes(k))}
 const EMG_TYPES=['Carrier','Breakdown / Towing','Mobile Mechanic','Battery Jump Start','Tyre / Puncture','Fuel Delivery','Key / Lock','Accident Recovery','Other'];
-const SAMPLE_EMG=[
- {id:'emg1',institute:'Kandy Road Assist (Sample)',serviceType:'Breakdown / Towing',location:'Kandy',town:'Kandy',phone:'0770000000',hours:'24 Hours',price:5000,sample:true,description:'Sample emergency service. Towing and carrier service around Kandy.'},
- {id:'emg2',institute:'Colombo Auto Rescue (Sample)',serviceType:'Battery Jump Start',location:'Colombo',town:'Colombo',phone:'0770000000',hours:'24 Hours',price:2500,sample:true,description:'Sample emergency service. Battery jump start and mobile mechanic.'},
- {id:'emg3',institute:'Island Carrier Service (Sample)',serviceType:'Carrier',location:'Gampaha',town:'Gampaha',phone:'0770000000',hours:'24 Hours',price:8000,sample:true,description:'Sample emergency service. Vehicle carrier island-wide.'}];
+const SEED_EMG=[];
 let userEmg=[];try{userEmg=JSON.parse(localStorage.getItem('lookads_emg')||'[]')}catch(e){}
-let emgServices=[...SAMPLE_EMG,...userEmg];
+let emgServices=[...SEED_EMG,...userEmg];
 function instituteNames(){return [...new Set(emgServices.map(x=>x.institute).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 const GARAGE_WORK=['Painting','Hybrid Repairing','Hybrid Battery Repair','Electric Repair','Dual Clutch Repair','Engine Repair','Gearbox Repair','Suspension Repair','Brake Repair','AC Repair','Denting','Scanning / Diagnostics','Other'];
-const SAMPLE_GARAGES=[
- {id:'gar1',name:'Kandy Auto Care (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',work:['Hybrid Repairing','Hybrid Battery Repair','Scanning / Diagnostics'],hours:'8.00 AM - 6.00 PM',open7:true,sample:true,description:'Sample garage. Hybrid and electric vehicle specialists.'},
- {id:'gar2',name:'Colombo Motor Works (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',work:['Painting','Denting','Engine Repair'],hours:'8.00 AM - 7.00 PM',open7:false,sample:true,description:'Sample garage. Painting, denting and engine repair.'},
- {id:'gar3',name:'Gampaha Hybrid Center (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',work:['Dual Clutch Repair','Electric Repair','Gearbox Repair'],hours:'8.00 AM - 6.00 PM',open7:true,sample:true,description:'Sample garage. Dual clutch and electric repair.'}];
+const SEED_GARAGES=[];
 let userGarages=[];try{userGarages=JSON.parse(localStorage.getItem('lookads_garages')||'[]')}catch(e){}
-let garages=[...SAMPLE_GARAGES,...userGarages];
+let garages=[...SEED_GARAGES,...userGarages];
 function garageNames(){return [...new Set(garages.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function garageCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.work&&x.work.length?`<div class="chips">${x.work.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}${x.open7?' • Open 7 Days':''}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
-function emgCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.institute)}</h3><div class="meta">${esc(x.serviceType)}${x.hours?' • '+esc(x.hours):''}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.price?`<div class="price">From Rs ${Number(x.price).toLocaleString()}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a></div></div></div>`}
+function garageCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.work&&x.work.length?`<div class="chips">${x.work.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}${x.open7?' • Open 7 Days':''}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+function emgCard(x){return `<div class="card"><div class="b"><h3>${esc(x.institute)}</h3><div class="meta">${esc(x.serviceType)}${x.hours?' • '+esc(x.hours):''}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.price?`<div class="price">From Rs ${Number(x.price).toLocaleString()}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a></div></div></div>`}
 const PHONE_SERVICES=['Brand New Phones','Used Phones','Exchange','Repairing','Accessories','Easy Payment'];
-const SAMPLE_PHONESHOPS=[
- {id:'ps1',name:'City Phone Shop (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Brand New Phones','Used Phones','Exchange','Accessories'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample phone shop. Brand new and used phones with warranty.'},
- {id:'ps2',name:'Colombo Mobile Hub (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Brand New Phones','Repairing','Easy Payment'],hours:'9.00 AM - 9.00 PM',sample:true,description:'Sample phone shop. Easy payment plans and repairs.'},
- {id:'ps3',name:'Gampaha Phone Center (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Used Phones','Exchange','Repairing','Accessories'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample phone shop. Exchange your old phone.'}];
+const SEED_PHONESHOPS=[];
 let userPhoneShops=[];try{userPhoneShops=JSON.parse(localStorage.getItem('lookads_phoneshops')||'[]')}catch(e){}
-let phoneShops=[...SAMPLE_PHONESHOPS,...userPhoneShops];
+let phoneShops=[...SEED_PHONESHOPS,...userPhoneShops];
 function phoneShopNames(){return [...new Set(phoneShops.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function phoneShopCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+function phoneShopCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
 const REPAIR_SERVICES=['Phone Screen Repair','Phone Battery Replacement','Charging Port Repair','Software / Unlocking','Water Damage Repair','Laptop Repair','Desktop Repair','Data Recovery','Virus Removal','Hardware Upgrades','Networking','Other'];
-const SAMPLE_REPAIR=[
- {id:'rc1',kind:'mobiles',name:'Kandy Mobile Repair (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Phone Screen Repair','Phone Battery Replacement','Software / Unlocking'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample repair center. Phone screen and battery repair.'},
- {id:'rc2',kind:'mobiles',name:'Colombo Phone Fix (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Charging Port Repair','Water Damage Repair','Software / Unlocking'],hours:'9.00 AM - 9.00 PM',sample:true,description:'Sample repair center. All phone brands repaired.'},
- {id:'rc3',kind:'mobiles',name:'Gampaha Mobile Care (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Phone Screen Repair','Charging Port Repair'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample repair center. Same-day phone repairs.'},
- {id:'rc4',kind:'computers',name:'Kandy Computer Repair (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Laptop Repair','Data Recovery','Virus Removal'],hours:'9.00 AM - 7.00 PM',sample:true,description:'Sample repair center. Laptop and desktop repair.'},
- {id:'rc5',kind:'computers',name:'Colombo PC Clinic (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Desktop Repair','Hardware Upgrades','Networking'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample repair center. Upgrades and networking.'},
- {id:'rc6',kind:'computers',name:'Gampaha IT Repair (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Laptop Repair','Virus Removal','Data Recovery'],hours:'9.00 AM - 7.00 PM',sample:true,description:'Sample repair center. Computer service and repair.'}];
+const SEED_REPAIR=[];
 let userRepair=[];try{userRepair=JSON.parse(localStorage.getItem('lookads_repaircenters')||'[]')}catch(e){}
-let repairCenters=[...SAMPLE_REPAIR,...userRepair];
+let repairCenters=[...SEED_REPAIR,...userRepair];
 function repairNames(kind){return [...new Set(repairCenters.filter(x=>x.kind==kind).map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function repairCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+function repairCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
 
 const COMPUTER_SERVICES=['Brand New Computers','Used Computers','Laptops','Gaming PCs','Accessories','Easy Payment','Repairs'];
-const SAMPLE_COMPUTERSHOPS=[
- {id:'cs1',name:'Kandy Computer Shop (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Brand New Computers','Laptops','Accessories'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample computer shop. Laptops and accessories with warranty.'},
- {id:'cs2',name:'Colombo PC World (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Gaming PCs','Brand New Computers','Easy Payment'],hours:'9.00 AM - 9.00 PM',sample:true,description:'Sample computer shop. Gaming PCs and easy payment.'},
- {id:'cs3',name:'Gampaha IT Store (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Used Computers','Laptops','Repairs'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample computer shop. Used laptops and repairs.'}];
+const SEED_COMPUTERSHOPS=[];
 let userComputerShops=[];try{userComputerShops=JSON.parse(localStorage.getItem('lookads_computershops')||'[]')}catch(e){}
-let computerShops=[...SAMPLE_COMPUTERSHOPS,...userComputerShops];
+let computerShops=[...SEED_COMPUTERSHOPS,...userComputerShops];
 function computerShopNames(){return [...new Set(computerShops.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 const VETSHOP_SERVICES=['Pet Food','Pet Accessories','Medicine','Grooming','Aquarium','Birds & Fish'];
-const SAMPLE_VETSHOPS=[
- {id:'vs1',name:'Kandy Pet Shop (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Pet Food','Pet Accessories','Grooming'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample vet shop. Pet food, accessories and grooming.'},
- {id:'vs2',name:'Colombo Pet World (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Pet Food','Medicine','Aquarium'],hours:'9.00 AM - 9.00 PM',sample:true,description:'Sample vet shop. Food, medicine and aquarium items.'},
- {id:'vs3',name:'Galle Pet Center (Sample)',location:'Galle',town:'Galle',phone:'0770000000',services:['Pet Food','Birds & Fish','Pet Accessories'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample vet shop. Birds, fish and pet supplies.'}];
+const SEED_VETSHOPS=[];
 let userVetShops=[];try{userVetShops=JSON.parse(localStorage.getItem('lookads_vetshops')||'[]')}catch(e){}
-let vetShops=[...SAMPLE_VETSHOPS,...userVetShops];
+let vetShops=[...SEED_VETSHOPS,...userVetShops];
 function vetShopNames(){return [...new Set(vetShops.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 const VETDOC_SERVICES=['Consultation','Vaccination','Surgery','Home Visits','Pet Boarding','Laboratory'];
-const SAMPLE_VETDOCS=[
- {id:'vd1',name:'Kandy Vet Clinic (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Consultation','Vaccination','Surgery'],hours:'24 Hours',emergency24:true,sample:true,description:'Sample vet clinic. 24-hour emergency service.'},
- {id:'vd2',name:'Colombo Animal Clinic (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Consultation','Laboratory','Pet Boarding'],hours:'8.00 AM - 10.00 PM',emergency24:false,sample:true,description:'Sample vet clinic. Consultation and laboratory.'},
- {id:'vd3',name:'Gampaha Vet Clinic (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Vaccination','Home Visits','Consultation'],hours:'9.00 AM - 8.00 PM',emergency24:false,sample:true,description:'Sample vet clinic. Vaccination and home visits.'}];
+const SEED_VETDOCS=[];
 let userVetDocs=[];try{userVetDocs=JSON.parse(localStorage.getItem('lookads_vetdoctors')||'[]')}catch(e){}
-let vetDocs=[...SAMPLE_VETDOCS,...userVetDocs];
+let vetDocs=[...SEED_VETDOCS,...userVetDocs];
 function vetDocNames(){return [...new Set(vetDocs.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function vetDocCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}${x.emergency24?' <span class="badge">24h Emergency</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
-const SAMPLE_BROKERS=[
- {id:'br1',name:'Kandy Land Brokers (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',sample:true,description:'Sample broker. Land and building sales in Kandy area.'},
- {id:'br2',name:'Colombo Property Brokers (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',sample:true,description:'Sample broker. Land, houses and buildings in Colombo.'},
- {id:'br3',name:'Gampaha Land Sales (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',sample:true,description:'Sample broker. Land sales in Gampaha district.'}];
+function vetDocCard(x){return `<div class="card"><div class="b">${x.emergency24?' <span class="badge">24h Emergency</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+const SEED_BROKERS=[];
 let userBrokers=[];try{userBrokers=JSON.parse(localStorage.getItem('lookads_brokers')||'[]')}catch(e){}
-let brokers=[...SAMPLE_BROKERS,...userBrokers];
+let brokers=[...SEED_BROKERS,...userBrokers];
 function brokerNames(){return [...new Set(brokers.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function brokerCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div><p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a></div></div></div>`}
+function brokerCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div><p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a></div></div></div>`}
 
 const COURSE_TYPES=['ICT / Computer Science','AI / Machine Learning','Web Development','Programming','Graphic Design','Digital Marketing','English Language','Mathematics','Science','A/L','O/L','Scholarship','Accounting / AAT','Business Management','Human Resources','Nursing / Healthcare','Engineering','Law','Hospitality / Tourism','Beauty Culture','Driving','Music','Dancing','Art','Other'];
-const SAMPLE_INSTITUTES=[
- {id:'inst1',name:'Kandy City University (Sample)',type:'University',location:'Kandy',town:'Kandy',phone:'0770000000',courses:['ICT / Computer Science','Business Management','Engineering'],sample:true,description:'Sample university. Degree programmes in ICT, Business and Engineering.'},
- {id:'inst2',name:'Colombo Education Institute (Sample)',type:'Institute',location:'Colombo',town:'Colombo',phone:'0770000000',courses:['English Language','Accounting / AAT','Digital Marketing'],sample:true,description:'Sample institute. English, AAT and Digital Marketing courses.'},
- {id:'inst3',name:'Gampaha Skills Institute (Sample)',type:'Institute',location:'Gampaha',town:'Gampaha',phone:'0770000000',courses:['Graphic Design','Web Development','Beauty Culture'],sample:true,description:'Sample institute. Graphic Design, Web Development and Beauty Culture.'}];
+const SEED_INSTITUTES=[];
 let userInstitutes=[];try{userInstitutes=JSON.parse(localStorage.getItem('lookads_institutes')||'[]')}catch(e){}
-let institutes=[...SAMPLE_INSTITUTES,...userInstitutes];
+let institutes=[...SEED_INSTITUTES,...userInstitutes];
 function instituteDirNames(){return [...new Set(institutes.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
-function instituteCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">${esc(x.type||'Institute')}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.courses&&x.courses.length?`<div class="chips">${x.courses.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+function instituteCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">${esc(x.type||'Institute')}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.courses&&x.courses.length?`<div class="chips">${x.courses.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
 const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11','12','13','O/L','A/L'];
 function browse(cat,sub){
  $('topbar').style.display='none';
@@ -330,89 +271,89 @@ function results(cat,sub){
  const v=id=>($(id)?.value||'').trim().toLowerCase(), num=id=>parseFloat($(id)?.value)||null;
  if(sub=='Repair Center'&&(cat=='mobiles'||cat=='computers')){
   let list=repairCenters.filter(x=>x.kind==cat&&(!v('fRepair')||x.name.toLowerCase()==v('fRepair'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} repair centers in Sri Lanka</b></p><div class="results">${list.map(repairCard).join('')||'<p>No repair centers yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} repair centers in Sri Lanka</b></p><div class="results">${list.map(repairCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='mobiles'&&sub=='Phone Shop'){
   let list=phoneShops.filter(x=>(!v('fShop')||x.name.toLowerCase()==v('fShop'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} phone shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||'<p>No phone shops yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} phone shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='vehicles'&&sub=='Garage'){
   let list=garages.filter(x=>(!v('fGarage')||x.name.toLowerCase()==v('fGarage'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} garages in Sri Lanka</b></p><div class="results">${list.map(garageCard).join('')||'<p>No garages yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} garages in Sri Lanka</b></p><div class="results">${list.map(garageCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='vehicles'&&sub=='Emergency Service'){
   let list=emgServices.filter(x=>(!v('fService')||x.serviceType.toLowerCase()==v('fService'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc'))&&(!v('fInstitute')||x.institute.toLowerCase()==v('fInstitute')));
-  $('res').innerHTML=`<p><b>${list.length} services in Sri Lanka</b></p><div class="results">${list.map(emgCard).join('')||'<p>No emergency services yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} services in Sri Lanka</b></p><div class="results">${list.map(emgCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
 
  if(cat=='computers'&&sub=='Computer Shops'){
   let list=computerShops.filter(x=>(!v('fCompShop')||x.name.toLowerCase()==v('fCompShop'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} computer shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||'<p>No computer shops yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} computer shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='pets'&&sub=='Vet Shops'){
   let list=vetShops.filter(x=>(!v('fVetShop')||x.name.toLowerCase()==v('fVetShop'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} vet shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||'<p>No vet shops yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} vet shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='pets'&&sub=='Vet Clinic'){
   let list=vetDocs.filter(x=>(!v('fVetDoc')||x.name.toLowerCase()==v('fVetDoc'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} vet clinics in Sri Lanka</b></p><div class="results">${list.map(vetDocCard).join('')||'<p>No vet clinics yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} vet clinics in Sri Lanka</b></p><div class="results">${list.map(vetDocCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='teachers'&&(!sub||sub=='Teachers')){
   let list=ads.filter(a=>a.category=='teachers'&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} teachers in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No teachers yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} teachers in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if((cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition'){
   let list=ads.filter(a=>a.category=='tuition'&&(!v('fClassType')||(a.classType||'').toLowerCase()==v('fClassType'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} classes in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No classes yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} classes in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='courses'&&sub=='University / Institute'){
   let list=institutes.filter(x=>(!v('fInstName')||x.name.toLowerCase()==v('fInstName'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc'))&&(!v('fInstCourse')||(x.courses||[]).some(c=>c.toLowerCase()==v('fInstCourse'))));
-  $('res').innerHTML=`<p><b>${list.length} universities / institutes in Sri Lanka</b></p><div class="results">${list.map(instituteCard).join('')||'<p>No universities / institutes yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} universities / institutes in Sri Lanka</b></p><div class="results">${list.map(instituteCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='courses'&&(!sub||sub=='Courses')){
   let list=ads.filter(a=>a.category=='courses'&&(!v('fCourseType')||(a.courseType||'').toLowerCase()==v('fCourseType'))&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
   list.sort((a,b)=>b.id-a.id);
-  $('res').innerHTML=`<p><b>${list.length} courses in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No courses yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} courses in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='property'&&sub=='Contact Broker'){
   let list=brokers.filter(x=>(!v('fBroker')||x.name.toLowerCase()==v('fBroker'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} brokers in Sri Lanka</b></p><div class="results">${list.map(brokerCard).join('')||'<p>No brokers yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} brokers in Sri Lanka</b></p><div class="results">${list.map(brokerCard).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='property'&&(!sub||sub=='Land Sale')){
   const per=a=>a.perches||parseFloat((String(a.title).match(/([\d.]+)\s*perch/i)||[])[1])||null;
   let list=ads.filter(a=>a.category=='property'&&(!a.sub||a.sub=='Land Sale')&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc'))&&(!num('fMin')||a.price>=num('fMin'))&&(!num('fMax')||a.price<=num('fMax'))&&(!num('fMinPerches')||(per(a)&&per(a)>=num('fMinPerches')))&&(!num('fMaxPerches')||(per(a)&&per(a)<=num('fMaxPerches'))));
   list.sort((a,b)=>b.id-a.id);
-  $('res').innerHTML=`<p><b>${list.length} land ads in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No land ads yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} land ads in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='property'&&sub=='Building Rent'){
   let list=ads.filter(a=>a.category=='property'&&a.sub=='Building Rent'&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc'))&&(!num('fMin')||a.price>=num('fMin'))&&(!num('fMax')||a.price<=num('fMax'))&&(!num('fMinSqft')||(a.sqft&&a.sqft>=num('fMinSqft')))&&(!num('fMaxSqft')||(a.sqft&&a.sqft<=num('fMaxSqft')))&&(!v('fFloors')||(v('fFloors')=='5+'?(a.floors>=5):a.floors==parseInt(v('fFloors')))));
   list.sort((a,b)=>b.id-a.id);
-  $('res').innerHTML=`<p><b>${list.length} buildings in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No buildings yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} buildings in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='jobs'){
   let list=ads.filter(a=>a.category=='jobs'&&(!v('fJobType')||(a.jobType||'').toLowerCase()==v('fJobType'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
   list.sort((a,b)=>b.id-a.id);
-  $('res').innerHTML=`<p><b>${list.length} jobs in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No jobs yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} jobs in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if(cat=='pets'&&(!sub||sub=='Pets')){
   let list=ads.filter(a=>a.category=='pets'&&(!v('fPetType')||(a.petType||'').toLowerCase()==v('fPetType'))&&(!v('fBreed')||(v('fBreed')=='other'?!breedList($('fPetType').value).slice(0,-1).map(x=>x.toLowerCase()).includes((a.breed||'').toLowerCase()):(a.breed||'').toLowerCase()==v('fBreed')))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
   list.sort((a,b)=>b.id-a.id);
-  $('res').innerHTML=`<p><b>${list.length} pets in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No pets yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} pets in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  let list=ads.filter(a=>a.category==cat);
@@ -429,12 +370,12 @@ function results(cat,sub){
  if(num('fMin'))list=list.filter(a=>a.price>=num('fMin')); if(num('fMax'))list=list.filter(a=>a.price<=num('fMax'));
  list.sort((a,b)=>(b.featured-a.featured)||(b.id-a.id));
  $('res').innerHTML=`<p><b>${list.length} ads in Sri Lanka</b> &nbsp;<select onchange="sortRes(this.value,'${cat}','${sub}')"><option>Newest</option><option>Price: Low to High</option><option>Price: High to Low</option></select></p>
- <div class="results">${list.map(card).join('')||'<p>No ads yet.</p>'}</div>`;
+ <div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
  window._list=list;
 }
 function sortRes(s,cat,sub){let l=window._list||[];if(s.includes('Low'))l.sort((a,b)=>a.price-b.price);if(s.includes('High'))l.sort((a,b)=>b.price-a.price);$('res').querySelector('.results').innerHTML=l.map(card).join('')}
 function card(a){return `<button class="card" onclick="detail(${a.id})"><img src="${a.image}" alt=""><div class="b">
- ${a.sample?'<span class="badge">Sample</span>':''} ${a.featured?'<span class="badge">Promoted</span>':''}
+  ${a.featured?'<span class="badge">Promoted</span>':''}
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
  <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
@@ -457,7 +398,7 @@ function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style
  window.scrollTo(0,0)}
 function toggleFav(id,el){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('lookads_favs',JSON.stringify([...favs]));el.textContent=favs.has(id)?'★ Saved':'☆ Save Ad'}
 function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has(a.id));
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>My Ads / Saved</h2><div class="results">${l.map(card).join('')||'<p>No saved ads yet.</p>'}</div>
+ $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>My Ads / Saved</h2><div class="results">${l.map(card).join('')||emptyMsg()}</div>
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
