@@ -94,7 +94,7 @@ nav button.on{color:var(--p)}
 <div class="locrow"><button class="locpill" onclick="pickLoc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="3"/></svg><span id="locLabel">Any Location</span></button></div>
 <div class="searchbar"><input id="q" placeholder="Search ads…" onkeydown="if(event.key=='Enter')doSearch()"><button class="sbtn" aria-label="Search" onclick="doSearch()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div></header>
 <main id="app"></main>
-<nav><button class="on" onclick="home()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>Home</button><button onclick="browse('vehicles')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>Search</button><button class="plus" aria-label="Add Post" onclick="addPost()">+</button><button onclick="myAds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0112 6a4.6 4.6 0 018.5 3.6c0 3.7-3.5 6.9-8.5 10.9z'/></svg>My Ads</button><button onclick="home()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg>Account</button></nav>
+<nav><button class="on" onclick="home()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M3 11l9-8 9 8'/><path d='M5 10v10h14V10'/></svg>Home</button><button onclick="browse('vehicles')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx='11' cy='11' r='7'/><path d='M20 20l-3.5-3.5'/></svg>Search</button><button class="plus" aria-label="Add Post" onclick="addPost()">+</button><button onclick="myAds()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d='M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0112 6a4.6 4.6 0 018.5 3.6c0 3.7-3.5 6.9-8.5 10.9z'/></svg>My Ads</button><button id="acctBtn" onclick="accountPage()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx='12' cy='8' r='4'/><path d='M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5'/></svg><span>Account</span></button></nav>
 <script>
 // Ads/listings start empty; user-posted data loads from localStorage until backend is wired.
 const IMG={
@@ -405,12 +405,12 @@ function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style
  <div class="sticky"><a class="call" href="tel:${a.phone}">📞 ${esc(a.phone)}</a><a class="wa" target="_blank" href="https://wa.me/94${String(a.phone).replace(/^0/,'')}">WhatsApp</a></div></div>`;
  window.scrollTo(0,0)}
 function toggleFav(id,el){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('lookads_favs',JSON.stringify([...favs]));el.textContent=favs.has(id)?'★ Saved':'☆ Save Ad'}
-function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has(a.id));
+function myAds(){if(typeof sbUser==='function'&&sbUser()){sbMyAds();return}$('topbar').style.display='none';const l=ads.filter(a=>favs.has(a.id));
  let pend=[];try{pend=JSON.parse(localStorage.getItem('lookads_pending')||'[]')}catch(e){}
  const pendHtml=pend.length?`<h3>${lang=='ta'?'அங்கீகாரத்திற்காக காத்திருக்கிறது':lang=='en'?'Pending approval':'Approval එක බලාපොරොත්තුවෙන්'}</h3>`+pend.map(x=>`<p class="meta">⏳ ${esc(x.title||'')} — ${lang=='ta'?'அங்கீகாரத்திற்குப் பிறகு தளத்தில் தோன்றும்':lang=='en'?'will appear on the site after approval':'Approval එකෙන් පසු site එකේ පේනවා'}</p>`).join(''):'';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>My Ads / Saved</h2>${pendHtml}<div class="results">${l.map(card).join('')||emptyMsg()}</div>
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
-function addPost(){$('topbar').style.display='none';
+function addPost(){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
  <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="tile" style="background:${c[6]};color:${c[5]}">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="tile" style="background:#fee2e2;color:#dc2626"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><path d="M6 16a6 6 0 0112 0"/><path d="M4 16h16v3H4z"/><path d="M12 10v4M10 12h4"/></svg></span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="tile" style="background:#fef3c7;color:#b45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 00-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 006-6L14 13l-3-3z"/></svg></span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="tile" style="background:#e3ecfe;color:#2563eb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10"/><path d="M4 10a2.5 2.5 0 005 0 2.5 2.5 0 005 0 2.5 2.5 0 005 0"/><path d="M5.5 12.5V20h13v-7.5"/><path d="M10 20v-4h4v4"/></svg></span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="tile" style="background:#cffafe;color:#0891b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="tile" style="background:#fae8ff;color:#a21caf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19M9.5 19.5l.8-4M14.5 19.5l-.8-4"/></svg></span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="tile" style="background:#ccfbf1;color:#0d9488"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 016 0V8"/><circle cx="12" cy="14" r="1.6"/></svg></span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="tile" style="background:#ffe4e6;color:#e11d48"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-10a7 7 0 0114 0c0 5.4-7 10-7 10z"/><path d="M12 8v6M9 11h6"/></svg></span><b>Vet Clinic</b></button><button class="cat" onclick="postForm('building')"><span class="tile" style="background:#e2e8f0;color:#475569"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a1 1 0 011-1h8a1 1 0 011 1v16"/><path d="M15 9h3a1 1 0 011 1v11"/><path d="M3 21h18"/><path d="M8.5 8h2M8.5 12h2M8.5 16h2"/></svg></span><b>Building Rent</b></button><button class="cat" onclick="postForm('broker')"><span class="tile" style="background:#fdeae5;color:#c2452d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-4.8 5.5-4.8s4.9 1.6 5.5 4.8"/><path d="M16 5.5a3.2 3.2 0 010 5.8M17.5 15.5c1.7.7 2.7 2.1 3 4.5"/></svg></span><b>Broker</b></button><button class="cat" onclick="postForm('institute')"><span class="tile" style="background:#ede9fe;color:#6d28d9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 5l9.5 4.5L12 14z"/><path d="M6 11.8V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.2"/><path d="M21.5 9.5V15"/></svg></span><b>University / Institute</b></button></div>
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
@@ -427,7 +427,7 @@ function dirForm(kind,title,namePh,services,extra){return `<button class="back" 
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`}
-function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Broker</h2>
+function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;if(cat=='broker'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Broker</h2>
  <form onsubmit="publish(event,'broker')">
  <input name="name" required placeholder="Broker Name">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -632,7 +632,7 @@ document.addEventListener('change',async e=>{const inp=e.target;
  pv.innerHTML='';
  for(const f of [...inp.files].slice(0,5)){const d=await watermarkPhoto(f);if(d){const im=document.createElement('img');im.src=d;im.style.cssText='width:74px;height:74px;object-fit:cover;border-radius:10px';pv.appendChild(im)}}});
 
-async function publish(e,cat){e.preventDefault();const f=new FormData(e.target);window._wmImgs=await collectPhotos(e.target);
+async function publish(e,cat){e.preventDefault();if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;const f=new FormData(e.target);window._wmImgs=await collectPhotos(e.target);
  if(cat=='repaircenter'){const x={id:'rc'+Date.now(),kind:f.get('kind')||'mobiles',name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   userRepair.push(x);repairCenters.push(x);try{localStorage.setItem('lookads_repaircenters',JSON.stringify(userRepair))}catch(err){}
   await sbSave(cat,x);browse(x.kind,'Repair Center');return}
@@ -690,7 +690,9 @@ const SB_AD_COLS = ['category','sub','title','description','price','location',
   'town','phone','seller','condition','brand','model'];
 
 function sbHeaders(extra){return Object.assign(
-  {apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+SUPABASE_ANON_KEY},extra||{})}
+  {apikey:SUPABASE_ANON_KEY,
+   Authorization:'Bearer '+((typeof sbSession!=='undefined'&&sbSession&&sbSession.access_token)
+     ?sbSession.access_token:SUPABASE_ANON_KEY)},extra||{})}
 async function sbFetch(path,opts){
   const r = await fetch(SUPABASE_URL + path, opts);
   if(!r.ok) throw new Error('Supabase ' + r.status + ' ' + (await r.text()).slice(0,200));
@@ -775,17 +777,42 @@ async function sbUploadPhotos(item){
 /* ---- save one published ad/listing (called from publish() branches) ---- */
 async function sbSave(cat,item){
   if(!SB_ON){ alert('Preview only: added on this device. Production saves to Supabase (see README).'); return false; }
+  if(typeof sbEnsureSession==='function') await sbEnsureSession();
+  if(typeof sbUser==='function'&&!sbUser()){
+    if(typeof sbRequireLogin==='function') sbRequireLogin();
+    return false;
+  }
   try{
     const urls=await sbUploadPhotos(item);
     if(urls.length){ item.images=urls; item.image=urls[0]; }
     const isDir=!!SB_DIR_KIND[cat];
     const table=isDir?'directory_listings':'ads';
     const row=isDir?listingToRow(cat,item):adToRow(item);
+    const _u=(typeof sbUser==='function')?sbUser():null;
+    if(_u){
+      row.owner_id=_u.id;
+      const _nm=(typeof sbProfile!=='undefined'&&sbProfile&&sbProfile.display_name)
+        ||(_u.user_metadata&&_u.user_metadata.name)||'';
+      if(!isDir&&_nm)row.seller=_nm;
+      const _ph=(typeof sbProfile!=='undefined'&&sbProfile&&sbProfile.phone)
+        ||(_u.user_metadata&&_u.user_metadata.phone)||'';
+      if(!row.phone&&_ph)row.phone=_ph;
+    }
     /* return=minimal: pending rows are not publicly selectable, so
        RETURNING would fail RLS once approval.sql is run. */
-    await sbFetch('/rest/v1/'+table,
-      {method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),
-       body:JSON.stringify(row)});
+    try{
+      await sbFetch('/rest/v1/'+table,
+        {method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),
+         body:JSON.stringify(row)});
+    }catch(e1){
+      /* register-system.sql not run yet (no owner_id column): save
+         without it so posting keeps working until the owner runs it. */
+      if(!/owner_id/.test(String(e1&&e1.message)))throw e1;
+      delete row.owner_id;
+      await sbFetch('/rest/v1/'+table,
+        {method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),
+         body:JSON.stringify(row)});
+    }
     /* Approval system: not visible until owner approves. Remove from
        every visible list + device caches; keep a Pending note in My Ads. */
     const drop=arr=>{try{const i=arr.indexOf(item);if(i>=0)arr.splice(i,1)}catch(e){}};
@@ -796,7 +823,7 @@ async function sbSave(cat,item){
      typeof brokers!=='undefined'?brokers:[],typeof institutes!=='undefined'?institutes:[]].forEach(drop);
     try{
       for(const k of Object.keys(localStorage)){
-        if(!k.startsWith('lookads_')||k==='lookads_pending'||k==='lookads_visitor_id'||k==='lookads_favs')continue;
+        if(!k.startsWith('lookads_')||k==='lookads_pending'||k==='lookads_visitor_id'||k==='lookads_favs'||k==='lookads_session')continue;
         try{const v=JSON.parse(localStorage.getItem(k)||'[]');
           if(Array.isArray(v)){const f=v.filter(x=>x&&x.id!==item.id);
             if(f.length!==v.length)localStorage.setItem(k,JSON.stringify(f));}}catch(e){}
@@ -899,7 +926,253 @@ async function sbReport(id,btn){
      body:JSON.stringify({target_type:'ad',target_id:id})}); }catch(e){ console.error(e); }
 }
 
+
+/* ================================================================
+   lookads.lk accounts (2027-01-01): register/login required to post.
+   Supabase Auth REST with the publishable key. Browsing is free;
+   Add Post / posting forms need a login. Ads carry owner_id and
+   stay 'pending' until the site owner approves (admin.html).
+   Requires register-system.sql + Supabase Auth: signups ON,
+   Confirm email OFF (otherwise new users must confirm by email).
+   ================================================================ */
+let sbSession=null, sbProfile=null;
+try{sbSession=JSON.parse(localStorage.getItem('lookads_session')||'null')}catch(e){}
+function sbUser(){return sbSession&&sbSession.user?sbSession.user:null}
+function sbSaveSession(s){
+  sbSession=s;
+  try{s?localStorage.setItem('lookads_session',JSON.stringify(s))
+       :localStorage.removeItem('lookads_session')}catch(e){}
+  sbUpdateAccountBtn();
+}
+function sbUpdateAccountBtn(){
+  const b=document.getElementById('acctBtn');if(!b)return;
+  const u=sbUser(), nm=u?((u.user_metadata&&u.user_metadata.name)||u.email||'Account'):'Account';
+  const t=b.querySelector('span');if(t)t.textContent=u?String(nm).split(' ')[0]:'Account';
+}
+const SB_T={
+ si:{login:'Login වෙන්න',register:'Register වෙන්න',name:'ඔබේ නම',phone:'Phone / WhatsApp අංකය',
+  email:'Email ලිපිනය',pass:'Password එක',pass6:'Password එක (අවම අකුරු 6ක්)',
+  need:'දැන්වීමක් දාන්න මුලින්ම register වෙලා login වෙන්න.',noAcc:'Account එකක් නැද්ද? Register වෙන්න',
+  haveAcc:'Account එකක් තියෙනවාද? Login වෙන්න',logout:'Logout වෙන්න',myAds:'මගේ දැන්වීම්',
+  addPost:'දැන්වීමක් දාන්න',welcome:'ආයුබෝවන්',wait:'ටිකක් ඉන්න…',
+  confirm:'Register වුණා! Email එකට ආපු link එක click කරලා confirm කරලා, ඊට පස්සේ login වෙන්න.',
+  badLogin:'Email එක හරි password එක හරි වැරදියි. ආයෙ බලන්න.',
+  notConfirmed:'Email එක confirm කරලා නෑ. Email එකට ආපු link එක click කරන්න.',
+  exists:'මේ email එකෙන් account එකක් තියෙනවා. Login වෙන්න.',
+  weak:'Password එක අකුරු 6කට වැඩි වෙන්න ඕනේ.',fillAll:'විස්තර ඔක්කොම පුරවන්න.',
+  pending:'Approval එක බලාපොරොත්තුවෙන්',active:'Site එකේ පේනවා',sold:'Sold',hidden:'අයිතිකරු ඉවත් කළා',
+  markSold:'Sold කියලා දාන්න',markActive:'ආයෙ Active කරන්න',saved:'Saved දැන්වීම්',
+  noMine:'තවම ඔබේ දැන්වීම් නෑ.',listings:'මගේ registrations',err:'වැරැද්දක් වුණා, ආයෙ උත්සාහ කරන්න.'},
+ en:{login:'Login',register:'Register',name:'Your name',phone:'Phone / WhatsApp number',
+  email:'Email address',pass:'Password',pass6:'Password (at least 6 characters)',
+  need:'Please register and login first to post an ad.',noAcc:'No account? Register',
+  haveAcc:'Already have an account? Login',logout:'Logout',myAds:'My Ads',
+  addPost:'Add Post',welcome:'Welcome',wait:'Please wait…',
+  confirm:'Registered! Click the link sent to your email to confirm, then login.',
+  badLogin:'Wrong email or password. Please check again.',
+  notConfirmed:'Email not confirmed yet. Click the link sent to your email.',
+  exists:'An account with this email already exists. Please login.',
+  weak:'Password must be at least 6 characters.',fillAll:'Please fill in all details.',
+  pending:'Pending approval',active:'Live on site',sold:'Sold',hidden:'Removed by owner',
+  markSold:'Mark as Sold',markActive:'Mark Active again',saved:'Saved ads',
+  noMine:'You have no ads yet.',listings:'My registrations',err:'Something went wrong, please try again.'},
+ ta:{login:'உள்நுழைக',register:'பதிவு செய்க',name:'உங்கள் பெயர்',phone:'Phone / WhatsApp எண்',
+  email:'மின்னஞ்சல் முகவரி',pass:'கடவுச்சொல்',pass6:'கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்)',
+  need:'விளம்பரம் இட முதலில் பதிவு செய்து உள்நுழைக.',noAcc:'கணக்கு இல்லையா? பதிவு செய்க',
+  haveAcc:'கணக்கு உள்ளதா? உள்நுழைக',logout:'வெளியேறு',myAds:'எனது விளம்பரங்கள்',
+  addPost:'விளம்பரம் இடவும்',welcome:'வணக்கம்',wait:'காத்திருக்கவும்…',
+  confirm:'பதிவு முடிந்தது! மின்னஞ்சலில் வந்த இணைப்பை அழுத்தி உறுதி செய்து உள்நுழைக.',
+  badLogin:'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு.',
+  notConfirmed:'மின்னஞ்சல் உறுதி செய்யப்படவில்லை.',
+  exists:'இந்த மின்னஞ்சலில் கணக்கு உள்ளது. உள்நுழைக.',
+  weak:'கடவுச்சொல் குறைந்தது 6 எழுத்துகள் வேண்டும்.',fillAll:'எல்லா விவரங்களையும் நிரப்பவும்.',
+  pending:'அங்கீகாரத்திற்காக காத்திருக்கிறது',active:'தளத்தில் உள்ளது',sold:'Sold',hidden:'உரிமையாளர் நீக்கினார்',
+  markSold:'Sold என குறிக்கவும்',markActive:'மீண்டும் Active செய்க',saved:'சேமித்த விளம்பரங்கள்',
+  noMine:'இன்னும் உங்கள் விளம்பரங்கள் இல்லை.',listings:'எனது பதிவுகள்',err:'பிழை ஏற்பட்டது, மீண்டும் முயற்சிக்கவும்.'}};
+function sbT(){return SB_T[typeof lang!=='undefined'&&SB_T[lang]?lang:'si']}
+async function sbAuthFetch(path,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},opts.headers||{});
+  return fetch(SUPABASE_URL+path,opts);
+}
+async function sbRefresh(){
+  if(!sbSession||!sbSession.refresh_token)return false;
+  try{
+    const r=await sbAuthFetch('/auth/v1/token?grant_type=refresh_token',
+      {method:'POST',body:JSON.stringify({refresh_token:sbSession.refresh_token})});
+    if(!r.ok){sbSaveSession(null);return false}
+    const s=await r.json();
+    s.expires_at=Date.now()+(s.expires_in||3600)*1000;sbSaveSession(s);return true;
+  }catch(e){return false}
+}
+async function sbEnsureSession(){
+  if(!sbSession)return false;
+  if(sbSession.expires_at&&Date.now()>sbSession.expires_at-60000)return sbRefresh();
+  return true;
+}
+function sbAuthError(s){
+  const m=String((s&&(s.msg||s.message||s.error_description||s.error))||'').toLowerCase(),t=sbT();
+  if(m.includes('invalid login')||m.includes('invalid_credentials'))return t.badLogin;
+  if(m.includes('not confirmed'))return t.notConfirmed;
+  if(m.includes('already registered')||m.includes('already exists')||m.includes('user_already_exists'))return t.exists;
+  if(m.includes('password'))return t.weak;
+  return (s&&(s.msg||s.message||s.error_description))||t.err;
+}
+async function sbUpsertProfile(){
+  const u=sbUser();if(!u)return;
+  const md=u.user_metadata||{};
+  sbProfile={id:u.id,display_name:md.name||'',phone:md.phone||'',email:u.email||''};
+  try{await sbFetch('/rest/v1/profiles',
+    {method:'POST',headers:sbHeaders({'Content-Type':'application/json',
+      Prefer:'resolution=merge-duplicates,return=minimal'}),
+     body:JSON.stringify({id:u.id,display_name:sbProfile.display_name,phone:sbProfile.phone})});
+  }catch(e){/* profiles table/policies arrive with register-system.sql */}
+}
+async function sbLoadProfile(){
+  const u=sbUser();if(!u)return;
+  const md=u.user_metadata||{};
+  sbProfile={id:u.id,display_name:md.name||'',phone:md.phone||'',email:u.email||''};
+  try{
+    const r=await sbFetch('/rest/v1/profiles?id=eq.'+u.id+'&select=*',{headers:sbHeaders()});
+    const rows=await r.json();
+    if(rows&&rows[0]){sbProfile.display_name=rows[0].display_name||sbProfile.display_name;
+      sbProfile.phone=rows[0].phone||sbProfile.phone;}
+    else sbUpsertProfile();
+  }catch(e){}
+}
+function accountPage(mode,msg){
+  const t=sbT();$('topbar').style.display='none';window.scrollTo(0,0);
+  const u=sbUser();
+  if(u){
+    const md=u.user_metadata||{};
+    const nm=(sbProfile&&sbProfile.display_name)||md.name||u.email;
+    const ph=(sbProfile&&sbProfile.phone)||md.phone||'';
+    $('app').innerHTML=`<button class="back" onclick="home()">← Back</button>
+     <h2>${t.welcome}, ${esc(nm)} 👋</h2>
+     <div style="background:#fff;border-radius:16px;padding:16px;display:grid;gap:8px">
+      <p class="meta" style="margin:0">📧 ${esc(u.email||'')}</p>
+      ${ph?`<p class="meta" style="margin:0">📞 ${esc(ph)}</p>`:''}
+      <button class="btn purple" onclick="addPost()">＋ ${t.addPost}</button>
+      <button class="btn" onclick="myAds()">♥ ${t.myAds}</button>
+      <button class="chip" onclick="sbLogout()">${t.logout}</button>
+     </div>`;
+    return;
+  }
+  mode=mode||'login';
+  const isReg=mode==='register';
+  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button>
+   <h2>${isReg?t.register:t.login}</h2>
+   ${msg?`<p class="warn" style="background:#fef3c7;color:#92400e">${esc(msg)}</p>`:''}
+   <form onsubmit="return ${isReg?'sbRegister(event)':'sbLogin(event)'}">
+    ${isReg?`<input id="acName" required placeholder="${t.name}" autocomplete="name">
+    <input id="acPhone" required placeholder="${t.phone}" autocomplete="tel" inputmode="tel">`:''}
+    <input id="acEmail" type="email" required placeholder="${t.email}" autocomplete="email">
+    <input id="acPass" type="password" required minlength="6"
+      placeholder="${isReg?t.pass6:t.pass}" autocomplete="${isReg?'new-password':'current-password'}">
+    <p id="acErr" style="color:#b91c1c;font-weight:700;margin:0"></p>
+    <button class="btn purple" id="acBtn">${isReg?t.register:t.login}</button>
+   </form>
+   <p style="text-align:center"><button class="back" onclick="accountPage('${isReg?'login':'register'}')">${isReg?t.haveAcc:t.noAcc}</button></p>`;
+}
+function sbAcBusy(on){
+  const b=document.getElementById('acBtn');if(!b)return;
+  b.disabled=on;if(on)b.dataset.old=b.textContent,b.textContent=sbT().wait;
+  else if(b.dataset.old)b.textContent=b.dataset.old;
+}
+function sbAcErr(m){const e=document.getElementById('acErr');if(e)e.textContent=m;sbAcBusy(false)}
+async function sbRegister(ev){
+  ev.preventDefault();const t=sbT();sbAcBusy(true);
+  const name=$('acName').value.trim(),phone=$('acPhone').value.trim(),
+        email=$('acEmail').value.trim(),password=$('acPass').value;
+  if(!name||!phone||!email||!password)return sbAcErr(t.fillAll),false;
+  try{
+    const r=await sbAuthFetch('/auth/v1/signup',{method:'POST',
+      body:JSON.stringify({email,password,data:{name,phone}})});
+    const s=await r.json().catch(()=>({}));
+    if(!r.ok)return sbAcErr(sbAuthError(s)),false;
+    if(s.access_token){
+      s.expires_at=Date.now()+(s.expires_in||3600)*1000;sbSaveSession(s);
+      await sbUpsertProfile();accountPage();
+    }else accountPage('login',t.confirm);
+  }catch(e){sbAcErr(t.err)}
+  return false;
+}
+async function sbLogin(ev){
+  ev.preventDefault();const t=sbT();sbAcBusy(true);
+  try{
+    const r=await sbAuthFetch('/auth/v1/token?grant_type=password',{method:'POST',
+      body:JSON.stringify({email:$('acEmail').value.trim(),password:$('acPass').value})});
+    const s=await r.json().catch(()=>({}));
+    if(!r.ok||!s.access_token)return sbAcErr(sbAuthError(s)),false;
+    s.expires_at=Date.now()+(s.expires_in||3600)*1000;sbSaveSession(s);
+    await sbLoadProfile();
+    if(window._afterLogin==='addPost'){window._afterLogin=null;addPost()}
+    else accountPage();
+  }catch(e){sbAcErr(t.err)}
+  return false;
+}
+async function sbLogout(){
+  try{await sbAuthFetch('/auth/v1/logout',{method:'POST',
+    headers:{Authorization:'Bearer '+(sbSession?sbSession.access_token:'')}})}catch(e){}
+  sbProfile=null;sbSaveSession(null);home();
+}
+function sbRequireLogin(){
+  if(sbUser())return true;
+  window._afterLogin='addPost';
+  accountPage('register',sbT().need);
+  return false;
+}
+/* Prefill phone (and seller/name where a form asks) from the profile. */
+function sbPrefill(){
+  const u=sbUser();if(!u)return;
+  const md=u.user_metadata||{};
+  const phone=(sbProfile&&sbProfile.phone)||md.phone||'';
+  document.querySelectorAll('#app input[name=phone]').forEach(i=>{if(!i.value&&phone)i.value=phone});
+}
+async function sbMyAds(){
+  const t=sbT();$('topbar').style.display='none';window.scrollTo(0,0);
+  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>${t.myAds}</h2><p class="meta">${t.wait}</p>`;
+  await sbEnsureSession();
+  const u=sbUser();if(!u){accountPage('login',t.need);return}
+  let mine=[],myList=[];
+  try{
+    const [ra,rl]=await Promise.all([
+      sbFetch('/rest/v1/ads?owner_id=eq.'+u.id+'&select=*&order=created_at.desc&limit=200',{headers:sbHeaders()}),
+      sbFetch('/rest/v1/directory_listings?owner_id=eq.'+u.id+'&select=*&order=created_at.desc&limit=200',{headers:sbHeaders()})]);
+    mine=(await ra.json()).map(rowToAd);
+    myList=await rl.json();
+  }catch(e){/* register-system.sql not run yet: fall through to saved/local */}
+  const stBadge=s=>`<span class="badge" style="${s==='pending'?'background:#fde68a':s==='active'?'background:#bbf7d0':s==='sold'?'background:#e2e8f0':'background:#fecaca'}">${esc(t[s]||s)}</span>`;
+  const myHtml=mine.length?mine.map(a=>`<div class="card"><div class="b">
+     <h3>${esc(a.title)}</h3>
+     <div class="meta">${stBadge(a.status)} 📍 ${esc(a.location||'')} • ${esc(a.date||'')}</div>
+     <div class="price">Rs ${Number(a.price||0).toLocaleString()}</div>
+     ${a.status==='active'?`<button class="chip" onclick="sbToggleSold('${a.id}','sold')">${t.markSold}</button>`:''}
+     ${a.status==='sold'?`<button class="chip" onclick="sbToggleSold('${a.id}','active')">${t.markActive}</button>`:''}
+    </div></div>`).join(''):`<p class="meta">${t.noMine}</p>`;
+  const listHtml=myList.length?`<h3>${t.listings}</h3>`+myList.map(l=>`<div class="card"><div class="b">
+     <h3>${esc(l.name)}</h3><div class="meta">${stBadge(l.status)} 📍 ${esc(l.location||'')}</div>
+    </div></div>`).join(''):'';
+  const saved=ads.filter(a=>favs.has(a.id));
+  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>${t.myAds}</h2>
+   <div class="results">${myHtml}</div>${listHtml}
+   <h3>${t.saved}</h3><div class="results">${saved.map(card).join('')||emptyMsg()}</div>`;
+}
+async function sbToggleSold(id,status){
+  try{await sbEnsureSession();await sbSetStatus(id,status);sbMyAds()}
+  catch(e){alert(sbT().err)}
+}
+async function sbAuthInit(){
+  sbUpdateAccountBtn();
+  if(sbSession){await sbEnsureSession();if(sbUser())sbLoadProfile()}
+  try{
+    const app=document.getElementById('app');
+    if(app&&window.MutationObserver)
+      new MutationObserver(()=>sbPrefill()).observe(app,{childList:true});
+  }catch(e){}
+}
+
 if(typeof module!=='undefined') module.exports={adToRow,rowToAd,listingToRow,rowToListing,SB_DIR_KIND};
-else if(typeof document!=='undefined') sbInit();
+else if(typeof document!=='undefined'){sbAuthInit();sbInit();}
 
 </script></body></html>
