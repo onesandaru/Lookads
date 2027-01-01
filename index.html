@@ -246,8 +246,10 @@ function instituteDirNames(){return [...new Set(institutes.map(x=>x.name).filter
 function instituteCard(x){return `<div class="card"><div class="b"><h3>${esc(x.name)}</h3><div class="meta">${esc(x.type||'Institute')}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.courses&&x.courses.length?`<div class="chips">${x.courses.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
 const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11','12','13','O/L','A/L'];
 const TEACHER_SUBJECTS=['ICT','Mathematics','Science','English','Sinhala','Tamil','History','Geography','Buddhism / Religion','Commerce','Accounting','Business Studies','Economics','Physics','Chemistry','Biology','Combined Mathematics','Agriculture','Art','Music','Dancing','Drama','Health','Home Economics','Other'];
-function subjectList(category='teachers'){const base=TEACHER_SUBJECTS.filter(x=>x!='Other'),seen=new Set(base.map(x=>x.toLowerCase())),extra=[];ads.filter(a=>a.category==category).forEach(a=>{const x=String(a.subject||'').trim();if(x&&x.toLowerCase()!='other'&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());extra.push(x)}});return [...base,...extra.sort((a,b)=>a.localeCompare(b)),'Other']}
-function subjectSelect(category,newId){return `<select name="subject" required onchange="document.getElementById('${newId}').style.display=this.value=='Other'?'':'none'"><option value="">Subject</option>${subjectList(category).map(x=>`<option>${esc(x)}</option>`).join('')}</select><input name="subjectNew" id="${newId}" placeholder="New Subject Name (type here)" style="display:none">`}
+function subjectLabel(x){return x=='All Subjects'?(lang=='si'?'සියලුම විෂයන්':lang=='ta'?'அனைத்து பாடங்களும்':'All Subjects'):x}
+function subjectMatch(a,sel,category){const f=String(sel||'').toLowerCase(),sub=String(a.subject||'').toLowerCase();if(!f||f=='all subjects')return true;if(sub=='all subjects')return f!='other';if(f=='other')return !sub||sub=='other'||!subjectList(category).slice(0,-1).map(x=>x.toLowerCase()).includes(sub);return sub==f}
+function subjectList(category='teachers'){const base=TEACHER_SUBJECTS.filter(x=>x!='Other'),seen=new Set(['all subjects',...base.map(x=>x.toLowerCase())]),extra=[];ads.filter(a=>a.category==category).forEach(a=>{const x=String(a.subject||'').trim();if(x&&x.toLowerCase()!='other'&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());extra.push(x)}});return ['All Subjects',...base,...extra.sort((a,b)=>a.localeCompare(b)),'Other']}
+function subjectSelect(category,newId){return `<select name="subject" required onchange="document.getElementById('${newId}').style.display=this.value=='Other'?'':'none'"><option value="">Subject</option>${subjectList(category).map(x=>`<option value="${esc(x)}">${esc(subjectLabel(x))}</option>`).join('')}</select><input name="subjectNew" id="${newId}" placeholder="New Subject Name (type here)" style="display:none">`}
 function browse(cat,sub){
  $('topbar').style.display='none';updateUserCount();
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
@@ -274,11 +276,12 @@ isPets?`<select id="fPetType" onchange="updateBreed('fBreed',this.value)"><optio
 isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetShop?`<select id="fVetShop"><option value="">Any Shop</option>${vetShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetDoc?`<select id="fVetDoc"><option value="">Any Clinic</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
- isTeacher?`<select id="fSubject"><option value="">Any Subject</option>${subjectList('teachers').map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+ isTeacher?`<select id="fSubject"><option value="">Any Subject</option>${subjectList('teachers').map(x=>`<option value="${esc(x)}">${esc(subjectLabel(x))}</option>`).join('')}</select>
  <select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Both Sinhala &amp; English</option><option>Tamil</option></select>
  <select id="fGrade"><option value="">Any Grade</option>${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fMode"><option value="">Individual / Group</option><option>Individual</option><option>Group</option></select>`:
- isClass?`<select id="fClassType"><option value="">Any Class Type</option><option ${sub=='Hall Class'?'selected':''}>Hall Class</option><option ${sub=='Group Class'?'selected':''}>Group Class</option></select>`:
+ isClass?`<select id="fSubject"><option value="">Any Subject</option>${subjectList('tuition').map(x=>`<option value="${esc(x)}">${esc(subjectLabel(x))}</option>`).join('')}</select>
+ <select id="fClassType"><option value="">Any Class Type</option><option ${sub=='Hall Class'?'selected':''}>Hall Class</option><option ${sub=='Group Class'?'selected':''}>Group Class</option></select>`:
  isRepair?`<select id="fRepair"><option value="">Any Repair Center</option>${repairNames(cat).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isPhoneShop?`<select id="fShop"><option value="">Any Shop</option>${phoneShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isGarage?`<select id="fGarage"><option value="">Any Garage</option>${garageNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
@@ -341,12 +344,12 @@ function results(cat,sub){
   window._list=list;return;
  }
  if(cat=='teachers'&&(!sub||sub=='Teachers')){
-  let list=ads.filter(a=>a.category=='teachers'&&(!v('fSubject')||(v('fSubject')=='other'?(!a.subject||(a.subject||'').toLowerCase()=='other'||!subjectList('teachers').slice(0,-1).map(x=>x.toLowerCase()).includes((a.subject||'').toLowerCase())):(a.subject||'').toLowerCase()==v('fSubject')))&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium')||((v('fMedium')=='sinhala'||v('fMedium')=='english')&&(a.medium||'').toLowerCase()=='both sinhala & english'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  let list=ads.filter(a=>a.category=='teachers'&&subjectMatch(a,v('fSubject'),'teachers')&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium')||((v('fMedium')=='sinhala'||v('fMedium')=='english')&&(a.medium||'').toLowerCase()=='both sinhala & english'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
   $('res').innerHTML=`<p><b>${list.length} teachers in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
  if((cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition'){
-  let list=ads.filter(a=>a.category=='tuition'&&(!v('fClassType')||(a.classType||'').toLowerCase()==v('fClassType'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  let list=ads.filter(a=>a.category=='tuition'&&subjectMatch(a,v('fSubject'),'tuition')&&(!v('fClassType')||(a.classType||'').toLowerCase()==v('fClassType'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
   $('res').innerHTML=`<p><b>${list.length} classes in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
@@ -412,10 +415,10 @@ function sortRes(s,cat,sub){let l=window._list||[];if(s.includes('Low'))l.sort((
 function card(a){return `<button class="card" onclick="detail('${a.id}')"><img src="${a.image}" alt=""><div class="b">
   ${a.featured?'<span class="badge">Promoted</span>':''}
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
- <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.subject,a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
+ <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.subject?subjectLabel(a.subject):'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
- const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Subject',a.subject],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
+ const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Subject',a.subject?subjectLabel(a.subject):''],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
  $('app').innerHTML=`<div class="detail">${pageHead("browse('"+a.category+"')",esc(catName(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
