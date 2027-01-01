@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>lookads.lk Admin — Approvals</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Sinhala',sans-serif;background:#f4f1fa;color:#241b3a}
+header{background:linear-gradient(135deg,#5b21b6,#7c3aed);color:#fff;padding:16px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px}header p{font-size:13px;opacity:.9}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 6px rgba(60,30,120,.10)}
+input{width:100%;padding:13px;border:1.5px solid #d9d0f2;border-radius:10px;font-size:16px;margin:6px 0 12px}
+label{font-size:13px;font-weight:600;color:#5b21b6}
+button{border:0;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:700;cursor:pointer}
+.btn-main{background:#facc15;color:#3b2f00;width:100%}
+.btn-ok{background:#16a34a;color:#fff;flex:1}
+.btn-no{background:#f59e0b;color:#fff;flex:1}
+.btn-del{background:#dc2626;color:#fff;flex:1}
+.btn-ghost{background:#ede9fe;color:#5b21b6}
+.err{color:#b91c1c;font-size:14px;margin-top:8px;min-height:18px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px}
+.tab{flex:0 0 auto;background:#fff;color:#5b21b6;border:1.5px solid #d9d0f2;padding:10px 12px;font-size:14px}
+.tab.on{background:#5b21b6;color:#fff}
+.tab .n{background:#facc15;color:#3b2f00;border-radius:99px;padding:1px 8px;margin-left:5px;font-size:12px}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row a{flex:1;text-align:center;text-decoration:none;padding:12px;border-radius:10px;font-weight:700;font-size:15px}
+.call{background:#5b21b6;color:#fff}.wa{background:#22c55e;color:#fff}
+img.ph{width:100%;max-height:300px;object-fit:cover;border-radius:10px;background:#eee}
+.thumbs{display:flex;gap:6px;margin-top:6px;overflow-x:auto}
+.thumbs img{width:74px;height:56px;object-fit:cover;border-radius:8px}
+h2.t{font-size:18px;margin:10px 0 4px}
+.meta{font-size:13.5px;color:#5a5170;line-height:1.55}
+.price{font-size:20px;font-weight:800;color:#5b21b6;margin:6px 0}
+.desc{font-size:14px;line-height:1.6;margin-top:8px;white-space:pre-wrap;word-break:break-word}
+.chip{display:inline-block;background:#ede9fe;color:#5b21b6;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 3px 2px 0}
+.empty{text-align:center;color:#7a7194;padding:34px 10px;font-size:15px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#241b3a;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;display:none;z-index:9;max-width:92vw;text-align:center}
+small.note{color:#7a7194;display:block;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><div class="wrap" style="padding:0"><h1>lookads.lk Admin</h1><p>Approvals · දැන්වීම් අනුමත කිරීම</p></div></header>
+<div class="wrap">
+  <div id="login" class="card" style="display:none">
+    <h2 class="t">Login</h2>
+    <label>Email</label>
+    <input id="email" type="email" autocomplete="username" value="one.sandaru@gmail.com">
+    <label>Password</label>
+    <input id="pass" type="password" autocomplete="current-password">
+    <button class="btn-main" id="loginBtn">Login කරන්න</button>
+    <div class="err" id="loginErr"></div>
+    <small class="note">මේ panel එක අයිතිකරුට විතරයි. Password එක කාටවත් දෙන්න එපා.</small>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="topbar">
+      <div class="meta" id="who"></div>
+      <div><button class="btn-ghost" id="refresh">↻ Refresh</button>
+      <button class="btn-ghost" id="logout">Logout</button></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL='https://ndlmwwljwlukwjvqxeng.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_y3vQeeS1HiNtdEvbqPWlVA_FX7h43Tg';
+const $=id=>document.getElementById(id);
+let session=null, tab='pendingAds';
+let data={pendingAds:[],pendingListings:[],approvedAds:[],reports:[]};
+const TABS=[['pendingAds','Pending Ads'],['pendingListings','Pending Listings'],['approvedAds','Approved Ads'],['reports','Reports']];
+const KIND={garage:'Garage',emergency:'Emergency Service',phone_shop:'Phone Shop',repair_center:'Repair Center',computer_shop:'Computer Shop',vet_shop:'Vet Shop',vet_clinic:'Vet Clinic',broker:'Broker',institute:'University / Institute'};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function saveSession(s){session=s;try{s?localStorage.setItem('lookads_admin_session',JSON.stringify(s)):localStorage.removeItem('lookads_admin_session')}catch(e){}}
+function loadSession(){try{return JSON.parse(localStorage.getItem('lookads_admin_session')||'null')}catch(e){return null}}
+
+async function authFetch(path,opts){
+  opts=opts||{};opts.headers=Object.assign({apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},opts.headers||{});
+  return fetch(SUPABASE_URL+path,opts);
+}
+async function refreshSession(){
+  if(!session||!session.refresh_token)return false;
+  const r=await authFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})});
+  if(!r.ok)return false;
+  const s=await r.json();s.expires_at=Date.now()+(s.expires_in||3600)*1000;saveSession(s);return true;
+}
+async function api(path,opts,retry){
+  opts=opts||{};
+  if(session&&session.expires_at&&Date.now()>session.expires_at-60000)await refreshSession();
+  opts.headers=Object.assign({apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+(session?session.access_token:SUPABASE_ANON_KEY),'Content-Type':'application/json'},opts.headers||{});
+  const r=await fetch(SUPABASE_URL+path,opts);
+  if(r.status===401&&!retry&&await refreshSession())return api(path,opts,true);
+  return r;
+}
+
+async function login(){
+  $('loginErr').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Login වෙනවා…';
+  try{
+    const r=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',
+      body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+    const s=await r.json().catch(()=>({}));
+    if(!r.ok||!s.access_token)throw new Error(s.error_description||s.msg||'Login වෙන්න බැරි වුණා. Email/password check කරන්න.');
+    s.expires_at=Date.now()+(s.expires_in||3600)*1000;saveSession(s);
+    showPanel();
+  }catch(e){$('loginErr').textContent=e.message}
+  $('loginBtn').disabled=false;$('loginBtn').textContent='Login කරන්න';
+}
+async function logout(){
+  try{await api('/auth/v1/logout',{method:'POST'})}catch(e){}
+  saveSession(null);$('panel').style.display='none';$('login').style.display='block';
+}
+
+async function loadAll(){
+  $('list').innerHTML='<div class="empty">Loading…</div>';
+  const q={
+    pendingAds:'/rest/v1/ads?status=eq.pending&order=created_at.desc&limit=200',
+    pendingListings:'/rest/v1/directory_listings?status=eq.pending&order=created_at.desc&limit=200',
+    approvedAds:'/rest/v1/ads?status=in.(active,sold)&order=created_at.desc&limit=200',
+    reports:'/rest/v1/reports?order=created_at.desc&limit=200'
+  };
+  for(const k of Object.keys(q)){
+    const r=await api(q[k]);
+    if(r.status===401){await logout();toast('Session එක ඉවරයි, ආයෙ login කරන්න');return}
+    data[k]=r.ok?await r.json():[];
+    if(!r.ok)toast('Data ගන්න බැරි වුණා ('+k+') — admin-panel.sql run කළාද බලන්න');
+  }
+  render();
+}
+
+function fmtDate(d){try{return new Date(d).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return d||''}}
+function fmtPrice(p){return p==null||p===''?'':'Rs '+Number(p).toLocaleString('en-US')}
+function extraChips(x){
+  if(!x||typeof x!=='object')return '';
+  return Object.keys(x).filter(k=>x[k]!==''&&x[k]!=null&&k!=='subject'||k==='subject'&&x[k])
+    .map(k=>'<span class="chip">'+esc(k)+': '+esc(Array.isArray(x[k])?x[k].join(', '):x[k])+'</span>').join('');
+}
+function contactRow(phone){
+  if(!phone)return '';
+  const digits=String(phone).replace(/\D/g,'');
+  const wa=digits.startsWith('0')?'94'+digits.slice(1):digits;
+  return '<div class="row"><a class="call" href="tel:'+esc(phone)+'">📞 '+esc(phone)+'</a>'+
+         '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'">WhatsApp</a></div>';
+}
+function photos(imgs){
+  if(!Array.isArray(imgs)||!imgs.length)return '';
+  let h='<img class="ph" src="'+esc(imgs[0])+'" alt="">';
+  if(imgs.length>1)h+='<div class="thumbs">'+imgs.slice(1).map(u=>'<img src="'+esc(u)+'" alt="">').join('')+'</div>';
+  return h;
+}
+function adCard(a,pending){
+  return '<div class="card">'+photos(a.images)+
+    '<h2 class="t">'+esc(a.title)+'</h2>'+
+    (a.price!=null?'<div class="price">'+esc(fmtPrice(a.price))+'</div>':'')+
+    '<div class="meta">'+esc([a.category,a.sub,a.condition,a.brand,a.model].filter(Boolean).join(' · '))+'<br>'+
+    '📍 '+esc([a.town,a.location].filter(Boolean).join(', ')||'-')+'<br>'+
+    '👤 '+esc(a.seller||'-')+' · 🕐 '+esc(fmtDate(a.created_at))+' · 👁 '+esc(a.views||0)+'</div>'+
+    '<div>'+extraChips(a.extra)+'</div>'+
+    (a.description?'<div class="desc">'+esc(a.description)+'</div>':'')+
+    contactRow(a.phone)+
+    '<div class="row">'+
+      (pending?'<button class="btn-ok" onclick="act(\'ads\',\''+a.id+'\',\'active\')">✓ Approve</button>'+
+               '<button class="btn-no" onclick="act(\'ads\',\''+a.id+'\',\'hidden\')">Reject</button>'
+              :'<button class="btn-no" onclick="act(\'ads\',\''+a.id+'\',\'hidden\')">Hide</button>')+
+      '<button class="btn-del" onclick="del(\'ads\',\''+a.id+'\')">Delete</button>'+
+    '</div></div>';
+}
+function listingCard(l){
+  const price=l.extra&&l.extra.price!=null?l.extra.price:null;
+  return '<div class="card">'+photos(l.images)+
+    '<h2 class="t">'+esc(l.name)+'</h2>'+
+    (price!=null?'<div class="price">'+esc(fmtPrice(price))+'</div>':'')+
+    '<div class="meta">'+esc(KIND[l.kind]||l.kind)+'<br>📍 '+esc([l.town,l.location].filter(Boolean).join(', ')||'-')+
+    '<br>🕐 '+esc(fmtDate(l.created_at))+'</div>'+
+    '<div>'+extraChips(l.extra)+'</div>'+
+    (l.description?'<div class="desc">'+esc(l.description)+'</div>':'')+
+    contactRow(l.phone)+
+    '<div class="row">'+
+      '<button class="btn-ok" onclick="act(\'directory_listings\',\''+l.id+'\',\'active\')">✓ Approve</button>'+
+      '<button class="btn-no" onclick="act(\'directory_listings\',\''+l.id+'\',\'hidden\')">Reject</button>'+
+      '<button class="btn-del" onclick="del(\'directory_listings\',\''+l.id+'\')">Delete</button>'+
+    '</div></div>';
+}
+function reportCard(r){
+  return '<div class="card"><h2 class="t">Report — '+esc(r.target_type)+'</h2>'+
+    '<div class="meta">ID: '+esc(r.target_id)+'<br>🕐 '+esc(fmtDate(r.created_at))+'</div>'+
+    (r.reason?'<div class="desc">'+esc(r.reason)+'</div>':'')+
+    '<div class="row"><button class="btn-del" onclick="del(\'reports\',\''+r.id+'\')">Delete report</button></div></div>';
+}
+function render(){
+  $('tabs').innerHTML=TABS.map(([k,label])=>
+    '<button class="tab'+(tab===k?' on':'')+'" onclick="setTab(\''+k+'\')">'+label+
+    '<span class="n">'+data[k].length+'</span></button>').join('');
+  const items=data[tab];
+  if(!items.length){$('list').innerHTML='<div class="empty">මෙතන කිසිවක් නෑ 🎉<br>Nothing here.</div>';return}
+  $('list').innerHTML=items.map(x=>
+    tab==='pendingAds'?adCard(x,true):
+    tab==='approvedAds'?adCard(x,false):
+    tab==='pendingListings'?listingCard(x):reportCard(x)).join('');
+}
+function setTab(k){tab=k;render()}
+
+async function act(table,id,status){
+  const r=await api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),
+    {method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})});
+  if(r.ok){toast(status==='active'?'✓ Approved — site එකේ පේනවා':'Rejected / hidden');loadAll()}
+  else toast('වැඩේ වුණේ නෑ ('+r.status+') — admin-panel.sql run කළාද බලන්න');
+}
+async function del(table,id){
+  if(!confirm('මේක සම්පූර්ණයෙන්ම delete කරන්නද? ආපහු ගන්න බෑ.'))return;
+  const r=await api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),
+    {method:'DELETE',headers:{Prefer:'return=minimal'}});
+  if(r.ok){toast('Deleted');loadAll()}
+  else toast('Delete වුණේ නෑ ('+r.status+') — admin-panel.sql run කළාද බලන්න');
+}
+
+function showPanel(){
+  $('login').style.display='none';$('panel').style.display='block';
+  $('who').textContent='👤 '+((session.user&&session.user.email)||'');
+  loadAll();
+}
+$('loginBtn').onclick=login;
+$('pass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('logout').onclick=logout;
+$('refresh').onclick=loadAll;
+session=loadSession();
+if(session&&session.access_token)showPanel();
+else $('login').style.display='block';
+</script>
+</body>
+</html>
