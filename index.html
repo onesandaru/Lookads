@@ -84,7 +84,7 @@ main{padding:18px 14px}
 .cat.add .tile{background:#5b21b6;color:#fff;font-size:30px;font-weight:800}
 .cat.add b{color:#3b0764}.cat.add small{color:#713f12}
 nav{padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px #0001}
-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#64748b;min-width:56px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;color:#64748b;min-width:56px;flex:1 1 0;overflow:hidden} nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 nav button svg{width:23px;height:23px}
 nav button.on{color:var(--p)}
 .plus{width:58px;height:58px;margin-top:-30px;border:4px solid var(--bg)!important;color:#3b0764;display:grid;place-items:center}
@@ -147,7 +147,7 @@ function home(){$('topbar').style.display='';updateUserCount();
  const add=lang=='si'?'දැන්වීමක් දාන්න':lang=='ta'?'விளம்பரம் இடவும்':'Add Post';
  const free=lang=='si'?'නොමිලේ':lang=='ta'?'இலவசம்':'Free';
  $('app').innerHTML=`<h2 class="homeh">${h}</h2><div class="grid">${CATS.map(c=>`<button class="cat" onclick="browse('${c[0]}')"><span class="tile" style="background:${c[6]};color:${c[5]}">${c[1]}</span><b>${catName(c)}</b><small>${adsWord(ads.filter(a=>a.category==c[0]).length)}</small></button>`).join('')}
-<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div><p style="text-align:center;color:#64748b;font-size:12.5px;margin:22px 8px 8px">Develop by #code software solution Sandaruwan Hewage, 0772620909</p>`}
+<button class="cat add" onclick="addPost()"><span class="tile">+</span><span class="addtxt"><b>${add}</b><small>${free}</small></span></button></div><p style="text-align:center;color:#64748b;font-size:12.5px;margin:22px 8px 2px">Develop by #code software solution Sandaruwan Hewage, 0772620909</p><p style="text-align:center;color:#64748b;font-size:12.5px;margin:2px 8px 8px">© 2027 lookads.lk. All rights reserved.</p>`}
 let homeLoc='Any Location';
 function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length];$('locLabel').textContent=homeLoc}
 function doSearch(){const q=$('q').value.trim().toLowerCase();
@@ -946,8 +946,8 @@ function sbSaveSession(s){
 }
 function sbUpdateAccountBtn(){
   const b=document.getElementById('acctBtn');if(!b)return;
-  const u=sbUser(), nm=u?((u.user_metadata&&u.user_metadata.name)||u.email||'Account'):'Account';
-  const t=b.querySelector('span');if(t)t.textContent=u?String(nm).split(' ')[0]:'Account';
+  const u=sbUser();let nm=(u&&u.user_metadata&&u.user_metadata.name)?String(u.user_metadata.name).trim().split(' ')[0]:'Account';if(!nm||nm.includes('@'))nm='Account';
+  const t=b.querySelector('span');if(t)t.textContent=nm.slice(0,12);
 }
 const SB_T={
  si:{login:'Login වෙන්න',register:'Register වෙන්න',name:'ඔබේ නම',phone:'Phone / WhatsApp අංකය',
