@@ -139,6 +139,7 @@ if(typeof module!=='undefined')module.exports={SAMPLE_ADS};
 </script>
 <script>
 let lang='si', ads=[...SAMPLE_ADS], favs=new Set(JSON.parse(localStorage.getItem('lookads_favs')||'[]'));
+let userPets=[];try{userPets=JSON.parse(localStorage.getItem('lookads_pets')||'[]');ads=[...userPets,...ads]}catch(e){}
 const CATS=[
 ['vehicles','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.6-5.2A2 2 0 018.5 9.5h7a2 2 0 011.9 1.3L19 16"/><path d="M3.5 16h17v3h-2.2"/><path d="M3.5 19h2.2"/><circle cx="7.5" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/><path d="M9.3 19h5.4"/></svg>','Vehicles','වාහන','வாகனங்கள்','#0e7c86','#e0f2f2'],
 ['mobiles','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>','Mobiles','ජංගම දුරකථන','கைப்பேசிகள்','#2563eb','#e3ecfe'],
@@ -176,7 +177,9 @@ const VBRANDS=['Toyota','Honda','Nissan','Suzuki','Mitsubishi','Mazda','Hyundai'
 const PBRANDS=['Samsung','Apple','Xiaomi','Redmi','Oppo','Vivo','Realme','Huawei','Honor','Nokia','Sony','LG','OnePlus','Google Pixel','Motorola','Infinix','Tecno','Itel','ZTE','Alcatel','Other'];
 const PET_TYPES=['Dog','Cat','Bird','Fish','Rabbit','Other'];
 const PET_BREEDS={Dog:['German Shepherd','Labrador','Golden Retriever','Rottweiler','Doberman','Pug','Pomeranian','Shih Tzu','Dachshund','Beagle','Boxer','Dalmatian','Sri Lankan Local','Other'],Cat:['Persian','Siamese','British Shorthair','Maine Coon','Bengal','Local','Other'],Bird:['Budgerigar','Cockatiel','Lovebird','Macaw','Other'],Fish:['Goldfish','Guppy','Betta','Koi','Other'],Rabbit:['Angora','Dutch','Local','Other'],Other:['Other']};
-function breedOptions(type){return '<option value="">Any Breed</option>'+(PET_BREEDS[type]||[]).map(x=>`<option>${x}</option>`).join('')}
+function breedList(type){const seen=new Map();[...(PET_BREEDS[type]||[]).filter(x=>x!='Other'),...ads.filter(a=>a.category=='pets'&&(a.petType||'').toLowerCase()==String(type).toLowerCase()).map(a=>a.breed)].forEach(b=>{b=String(b||'').trim();if(b&&b.toLowerCase()!='other'&&!seen.has(b.toLowerCase()))seen.set(b.toLowerCase(),b)});return [...seen.values()].sort((a,b)=>a.localeCompare(b)).concat('Other')}
+function breedOptions(type){return '<option value="">Any Breed</option>'+breedList(type).map(x=>`<option>${esc(x)}</option>`).join('')}
+function updatePostBreed(id,type){const el=document.getElementById(id);if(!el)return;el.innerHTML=breedList(type).map(x=>`<option>${esc(x)}</option>`).join('');const nb=document.getElementById('pBreedNew');if(nb){nb.style.display='none';nb.value=''}}
 function updateBreed(id,type){const el=document.getElementById(id);if(!el)return;el.innerHTML=breedOptions(type);el.disabled=!type}
 const PART_TYPES=['Engine','Gearbox','Suspension','Brake','Steering','Electrical','Battery','Tyre & Wheel','Body Parts','Lights','Mirror','Seat & Interior','AC','Exhaust','Clutch','Radiator','Alternator','Starter Motor','Shock Absorber','Other'];
 const PART_KW={'Tyre & Wheel':['tyre','tire','wheel','rim'],'Body Parts':['body','door','bumper','bonnet','fender'],'Lights':['light','headlight','lamp'],'Seat & Interior':['seat','interior','dashboard'],'AC':['ac','air condition','compressor'],'Gearbox':['gearbox','transmission'],'Electrical':['electrical','wiring','ecu'],'Starter Motor':['starter'],'Shock Absorber':['shock']};
@@ -394,7 +397,7 @@ function results(cat,sub){
   window._list=list;return;
  }
  if(cat=='pets'&&(!sub||sub=='Pets')){
-  let list=ads.filter(a=>a.category=='pets'&&(!v('fPetType')||(a.petType||'').toLowerCase()==v('fPetType'))&&(!v('fBreed')||(v('fBreed')=='other'?!(PET_BREEDS[$('fPetType').value]||[]).slice(0,-1).map(x=>x.toLowerCase()).includes((a.breed||'').toLowerCase()):(a.breed||'').toLowerCase()==v('fBreed')))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
+  let list=ads.filter(a=>a.category=='pets'&&(!v('fPetType')||(a.petType||'').toLowerCase()==v('fPetType'))&&(!v('fBreed')||(v('fBreed')=='other'?!breedList($('fPetType').value).slice(0,-1).map(x=>x.toLowerCase()).includes((a.breed||'').toLowerCase()):(a.breed||'').toLowerCase()==v('fBreed')))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
   list.sort((a,b)=>b.id-a.id);
   $('res').innerHTML=`<p><b>${list.length} pets in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No pets yet.</p>'}</div>`;
   window._list=list;return;
@@ -544,8 +547,9 @@ function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back
  if(cat=='pets'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Pet Ad</h2>
  <form onsubmit="publish(event,'pets')">
  <input name="title" required placeholder="Title">
- <select name="petType" onchange="updateBreed('pBreed',this.value)">${PET_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
- <select name="breed" id="pBreed">${PET_BREEDS.Dog.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select name="petType" onchange="updatePostBreed('pBreed',this.value)">${PET_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select name="breed" id="pBreed" onchange="document.getElementById('pBreedNew').style.display=this.value=='Other'?'':'none'">${breedList('Dog').map(x=>`<option>${esc(x)}</option>`).join('')}</select>
+ <input name="breedNew" id="pBreedNew" placeholder="New Breed Name (type here)" style="display:none">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
  <input name="price" type="number" required placeholder="Price (Rs)">
  <input name="ageMonths" type="number" placeholder="Age (months)">
@@ -638,8 +642,8 @@ function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
   ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');browse('property',a.sub);return}
  if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
   ads.unshift(a);alert('Preview only: added on this device. Production saves to Supabase (see README).');browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
- if(cat=='pets'){const a={id:Date.now(),category:'pets',title:f.get('title'),petType:f.get('petType'),breed:f.get('breed'),ageMonths:+f.get('ageMonths')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:f.get('petType')=='Cat'?IMG.cat:IMG.dog};
-  ads.unshift(a);alert('Preview only: pet ad added on this device. Production saves to Supabase (see README).');browse('pets','Pets');return}
+ if(cat=='pets'){const a={id:Date.now(),category:'pets',title:f.get('title'),petType:f.get('petType'),breed:(f.get('breed')=='Other'&&(f.get('breedNew')||'').trim())?(f.get('breedNew')||'').trim():f.get('breed'),ageMonths:+f.get('ageMonths')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:f.get('petType')=='Cat'?IMG.cat:IMG.dog};
+  ads.unshift(a);userPets.unshift(a);try{localStorage.setItem('lookads_pets',JSON.stringify(userPets))}catch(err){}alert('Preview only: pet ad added on this device. Production saves to Supabase (see README).');browse('pets','Pets');return}
  const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),partType:f.get('partType')||'',model:f.get('model'),condition:f.get('condition'),
  price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description'),seller:'You',date:'Today',views:0,
  image:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'};
