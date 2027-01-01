@@ -148,7 +148,7 @@ const CATS=[
 const HUBS={vehicles:['Vehicles','Spare Parts','Emergency Service','Garage'],mobiles:['Phones','Phone Shop','Repair Center'],
 computers:['Computers','Computer Shops','Repair Center'],property:['Land Sale','Contact Broker','Building Rent'],
 teachers:['Teachers','Tuition Classes'],tuition:['Hall Class','Group Class'],courses:['Courses','Private University','Education Institute'],
-pets:['Pets','Veterinary Doctors','Vet Shops']};
+pets:['Pets','Vet Clinic','Vet Shops']};
 const LOCS=['Sri Lanka','Colombo','Kandy','Gampaha','Kurunegala','Galle','Matara','Jaffna','Anuradhapura','Ratnapura','Badulla'];
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function setLang(l){lang=l;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.l==l));$('q').placeholder=l=='si'?'දැන්වීම් සොයන්න…':l=='ta'?'விளம்பரங்களைத் தேடுங்கள்…':'Search ads…';home()}
@@ -228,9 +228,9 @@ let vetShops=[...SAMPLE_VETSHOPS,...userVetShops];
 function vetShopNames(){return [...new Set(vetShops.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 const VETDOC_SERVICES=['Consultation','Vaccination','Surgery','Home Visits','Pet Boarding','Laboratory'];
 const SAMPLE_VETDOCS=[
- {id:'vd1',name:'Kandy Veterinary Center (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Consultation','Vaccination','Surgery'],hours:'24 Hours',emergency24:true,sample:true,description:'Sample veterinary center. 24-hour emergency service.'},
- {id:'vd2',name:'Colombo Animal Clinic (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Consultation','Laboratory','Pet Boarding'],hours:'8.00 AM - 10.00 PM',emergency24:false,sample:true,description:'Sample veterinary clinic. Consultation and laboratory.'},
- {id:'vd3',name:'Gampaha Vet Care (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Vaccination','Home Visits','Consultation'],hours:'9.00 AM - 8.00 PM',emergency24:false,sample:true,description:'Sample veterinary service. Vaccination and home visits.'}];
+ {id:'vd1',name:'Kandy Vet Clinic (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Consultation','Vaccination','Surgery'],hours:'24 Hours',emergency24:true,sample:true,description:'Sample vet clinic. 24-hour emergency service.'},
+ {id:'vd2',name:'Colombo Animal Clinic (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Consultation','Laboratory','Pet Boarding'],hours:'8.00 AM - 10.00 PM',emergency24:false,sample:true,description:'Sample vet clinic. Consultation and laboratory.'},
+ {id:'vd3',name:'Gampaha Vet Clinic (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Vaccination','Home Visits','Consultation'],hours:'9.00 AM - 8.00 PM',emergency24:false,sample:true,description:'Sample vet clinic. Vaccination and home visits.'}];
 let userVetDocs=[];try{userVetDocs=JSON.parse(localStorage.getItem('lookads_vetdoctors')||'[]')}catch(e){}
 let vetDocs=[...SAMPLE_VETDOCS,...userVetDocs];
 function vetDocNames(){return [...new Set(vetDocs.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
@@ -239,13 +239,13 @@ const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Veterinary Doctors';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
  ${isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetShop?`<select id="fVetShop"><option value="">Any Shop</option>${vetShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
- isVetDoc?`<select id="fVetDoc"><option value="">Any Doctor / Center</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ isVetDoc?`<select id="fVetDoc"><option value="">Any Clinic</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isTeacher?`<select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Tamil</option></select>
  <select id="fGrade"><option value="">Any Grade</option>${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fMode"><option value="">Individual / Group</option><option>Individual</option><option>Group</option></select>`:
@@ -305,9 +305,9 @@ function results(cat,sub){
   $('res').innerHTML=`<p><b>${list.length} vet shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||'<p>No vet shops yet.</p>'}</div>`;
   window._list=list;return;
  }
- if(cat=='pets'&&sub=='Veterinary Doctors'){
+ if(cat=='pets'&&sub=='Vet Clinic'){
   let list=vetDocs.filter(x=>(!v('fVetDoc')||x.name.toLowerCase()==v('fVetDoc'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
-  $('res').innerHTML=`<p><b>${list.length} veterinary doctors in Sri Lanka</b></p><div class="results">${list.map(vetDocCard).join('')||'<p>No veterinary doctors yet.</p>'}</div>`;
+  $('res').innerHTML=`<p><b>${list.length} vet clinics in Sri Lanka</b></p><div class="results">${list.map(vetDocCard).join('')||'<p>No vet clinics yet.</p>'}</div>`;
   window._list=list;return;
  }
  if(cat=='teachers'&&(!sub||sub=='Teachers')){
@@ -366,7 +366,7 @@ function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
- <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="ic">🏪</span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="ic">🛠️</span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="ic">🏪</span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="ic">🐾</span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="ic">🩺</span><b>Vet Doctor</b></button></div>
+ <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="ic">🏪</span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="ic">🛠️</span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="ic">🏪</span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="ic">🐾</span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="ic">🩺</span><b>Vet Clinic</b></button></div>
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
 
 function dirForm(kind,title,namePh,services,extra){return `<button class="back" onclick="addPost()">← Back</button><h2>${title}</h2>
@@ -383,7 +383,7 @@ function dirForm(kind,title,namePh,services,extra){return `<button class="back" 
  <button class="btn purple">Register</button></form>`}
 function postForm(cat){if(cat=='computershop'){$('app').innerHTML=dirForm('computershop','Register Computer Shop','Shop Name',COMPUTER_SERVICES);return}
  if(cat=='vetshop'){$('app').innerHTML=dirForm('vetshop','Register Vet Shop','Shop Name',VETSHOP_SERVICES);return}
- if(cat=='vetdoctor'){$('app').innerHTML=dirForm('vetdoctor','Register Vet Doctor / Center','Doctor / Center Name',VETDOC_SERVICES,'<label style="display:block"><input type="checkbox" name="emergency24" value="1"> 24h Emergency</label>');return}
+ if(cat=='vetdoctor'){$('app').innerHTML=dirForm('vetdoctor','Register Vet Clinic','Clinic Name',VETDOC_SERVICES,'<label style="display:block"><input type="checkbox" name="emergency24" value="1"> 24h Emergency</label>');return}
  if(cat=='teachers'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Teacher</h2>
  <form onsubmit="publish(event,'teachers')">
  <input name="title" required placeholder="Teacher Name / Subject">
@@ -479,7 +479,7 @@ function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
   alert('Preview only: emergency service registered on this device. Production saves to Supabase (see README).');browse('vehicles','Emergency Service');return}
 
  if(cat=='computershop'||cat=='vetshop'||cat=='vetdoctor'){const x={id:cat+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',emergency24:!!f.get('emergency24'),description:f.get('description')||''};
-  const store={computershop:[userComputerShops,computerShops,'lookads_computershops','computers','Computer Shops'],vetshop:[userVetShops,vetShops,'lookads_vetshops','pets','Vet Shops'],vetdoctor:[userVetDocs,vetDocs,'lookads_vetdoctors','pets','Veterinary Doctors']}[cat];
+  const store={computershop:[userComputerShops,computerShops,'lookads_computershops','computers','Computer Shops'],vetshop:[userVetShops,vetShops,'lookads_vetshops','pets','Vet Shops'],vetdoctor:[userVetDocs,vetDocs,'lookads_vetdoctors','pets','Vet Clinic']}[cat];
   store[0].push(x);store[1].push(x);try{localStorage.setItem(store[2],JSON.stringify(store[0]))}catch(err){}
   alert('Preview only: registered on this device. Production saves to Supabase (see README).');browse(store[3],store[4]);return}
  if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
