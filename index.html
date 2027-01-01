@@ -132,7 +132,8 @@ const SAMPLE_ADS=[
  {id:19,category:'property',sub:'Building Rent',sqft:2400,floors:2,title:'Building for Rent — Kandy (Sample)',condition:'',price:150000,location:'Kandy',phone:'0770000000',seller:'Sample Broker',date:'Today',views:52,sample:true,image:IMG.land,description:'Sample building rent ad. 2 floors, parking available.'},
  {id:20,category:'property',sub:'Building Rent',sqft:5000,floors:5,title:'Building for Rent — Colombo (Sample)',condition:'',price:350000,location:'Colombo',phone:'0770000000',seller:'Sample Broker',date:'Yesterday',views:61,sample:true,image:IMG.land,description:'Sample building rent ad. 5 floors, lift available.'},
  {id:33,category:'pets',petType:'Cat',breed:'Persian',ageMonths:3,title:'Persian Kitten for Sale (Sample)',condition:'',price:35000,location:'Colombo',phone:'0770000000',seller:'Sample Seller',date:'Today',views:48,sample:true,image:IMG.cat,description:'Sample pet ad. Persian kitten, 3 months old, vaccinated.'},
- {id:12,category:'jobs',title:'Sales Assistant Wanted',condition:'',price:65000,location:'Colombo',phone:'0772620909',seller:'Sample Company',date:'Today',views:39,sample:true,image:IMG.job,description:'Sample ad for preview. Monthly salary.'}
+ {id:12,category:'jobs',jobType:'Permanent',title:'Sales Assistant Wanted (Sample)',condition:'',price:65000,location:'Colombo',phone:'0770000000',seller:'Sample Company',date:'Today',views:39,sample:true,image:IMG.job,description:'Sample job ad. Permanent position, monthly salary.'},
+ {id:34,category:'jobs',jobType:'Temporary',title:'Temporary Data Entry Assistant (Sample)',condition:'',price:45000,location:'Kandy',phone:'0770000000',seller:'Sample Company',date:'Today',views:27,sample:true,image:IMG.job,description:'Sample job ad. Temporary position for 3 months.'}
 ];
 if(typeof module!=='undefined')module.exports={SAMPLE_ADS};
 
@@ -140,6 +141,7 @@ if(typeof module!=='undefined')module.exports={SAMPLE_ADS};
 <script>
 let lang='si', ads=[...SAMPLE_ADS], favs=new Set(JSON.parse(localStorage.getItem('lookads_favs')||'[]'));
 let userPets=[];try{userPets=JSON.parse(localStorage.getItem('lookads_pets')||'[]');ads=[...userPets,...ads]}catch(e){}
+let userJobs=[];try{userJobs=JSON.parse(localStorage.getItem('lookads_jobs')||'[]');ads=[...userJobs,...ads]}catch(e){}
 const CATS=[
 ['vehicles','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.6-5.2A2 2 0 018.5 9.5h7a2 2 0 011.9 1.3L19 16"/><path d="M3.5 16h17v3h-2.2"/><path d="M3.5 19h2.2"/><circle cx="7.5" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/><path d="M9.3 19h5.4"/></svg>','Vehicles','වාහන','வாகனங்கள்','#0e7c86','#e0f2f2'],
 ['mobiles','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>','Mobiles','ජංගම දුරකථන','கைப்பேசிகள்','#2563eb','#e3ecfe'],
@@ -271,7 +273,7 @@ const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';const isLand=cat=='property'&&(!sub||sub=='Land Sale');const isBroker=cat=='property'&&sub=='Contact Broker';const isBuilding=cat=='property'&&sub=='Building Rent';const isCourse=cat=='courses'&&(!sub||sub=='Courses');const isInstitute=cat=='courses'&&sub=='University / Institute';const isPets=cat=='pets'&&(!sub||sub=='Pets');
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';const isLand=cat=='property'&&(!sub||sub=='Land Sale');const isBroker=cat=='property'&&sub=='Contact Broker';const isBuilding=cat=='property'&&sub=='Building Rent';const isCourse=cat=='courses'&&(!sub||sub=='Courses');const isInstitute=cat=='courses'&&sub=='University / Institute';const isPets=cat=='pets'&&(!sub||sub=='Pets');const isJobs=cat=='jobs';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
@@ -288,6 +290,7 @@ isBuilding?`<select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""'
  <input id="fMin" placeholder="Min Price" inputmode="numeric"><input id="fMax" placeholder="Max Price" inputmode="numeric">
  <input id="fMinSqft" placeholder="Min Sq Ft" inputmode="numeric"><input id="fMaxSqft" placeholder="Max Sq Ft" inputmode="numeric">
  <select id="fFloors"><option value="">Any Floors</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>`:
+isJobs?`<select id="fJobType"><option value="">Any Job Type</option><option>Temporary</option><option>Permanent</option></select>`:
 isPets?`<select id="fPetType" onchange="updateBreed('fBreed',this.value)"><option value="">Any Type</option>${PET_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fBreed" disabled><option value="">Any Breed</option></select>`:
 isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
@@ -311,7 +314,7 @@ isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerS
  ${isPhone?`<select id="fBrand"><option value="">Any Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input id="fBrand" placeholder="Any Brand">'}`}
  ${(isLand||isBuilding)?'':`<select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>`}
  ${isEmg?`<select id="fInstitute" style="grid-column:1/-1"><option value="">Any Institute</option>${instituteNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
- ${(isEmg||isGarage||isPhoneShop||isRepair||isCompShop||isVetShop||isVetDoc||isTeacher||isClass||isLand||isBroker||isBuilding||isCourse||isInstitute||isPets)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
+ ${(isEmg||isGarage||isPhoneShop||isRepair||isCompShop||isVetShop||isVetDoc||isTeacher||isClass||isLand||isBroker||isBuilding||isCourse||isInstitute||isPets||isJobs)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
  <input id="fModel" placeholder="Any Model">${isPhone?'':'<input id="fYear" placeholder="Any Year" inputmode="numeric">'}
  ${isPhone?'':`<select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
  <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>`}
@@ -396,6 +399,12 @@ function results(cat,sub){
   $('res').innerHTML=`<p><b>${list.length} buildings in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No buildings yet.</p>'}</div>`;
   window._list=list;return;
  }
+ if(cat=='jobs'){
+  let list=ads.filter(a=>a.category=='jobs'&&(!v('fJobType')||(a.jobType||'').toLowerCase()==v('fJobType'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
+  list.sort((a,b)=>b.id-a.id);
+  $('res').innerHTML=`<p><b>${list.length} jobs in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No jobs yet.</p>'}</div>`;
+  window._list=list;return;
+ }
  if(cat=='pets'&&(!sub||sub=='Pets')){
   let list=ads.filter(a=>a.category=='pets'&&(!v('fPetType')||(a.petType||'').toLowerCase()==v('fPetType'))&&(!v('fBreed')||(v('fBreed')=='other'?!breedList($('fPetType').value).slice(0,-1).map(x=>x.toLowerCase()).includes((a.breed||'').toLowerCase()):(a.breed||'').toLowerCase()==v('fBreed')))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')));
   list.sort((a,b)=>b.id-a.id);
@@ -423,10 +432,10 @@ function sortRes(s,cat,sub){let l=window._list||[];if(s.includes('Low'))l.sort((
 function card(a){return `<button class="card" onclick="detail(${a.id})"><img src="${a.image}" alt=""><div class="b">
  ${a.sample?'<span class="badge">Sample</span>':''} ${a.featured?'<span class="badge">Promoted</span>':''}
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
- <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
+ <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
- const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Course Type',a.courseType],['Medium',a.medium],['Mode',a.mode],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
+ const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Course Type',a.courseType],['Medium',a.medium],['Mode',a.mode],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
  $('app').innerHTML=`<div class="detail"><button class="back" onclick="browse('${a.category}')">← Back to results</button>
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
@@ -544,6 +553,16 @@ function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`;return}
+ if(cat=='jobs'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Job Ad</h2>
+ <form onsubmit="publish(event,'jobs')">
+ <input name="title" required placeholder="Job Title">
+ <select name="jobType"><option>Temporary</option><option>Permanent</option></select>
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="price" type="number" placeholder="Salary (Rs)">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Publish</button></form>`;return}
  if(cat=='pets'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Pet Ad</h2>
  <form onsubmit="publish(event,'pets')">
  <input name="title" required placeholder="Title">
@@ -642,6 +661,8 @@ function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
   ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');browse('property',a.sub);return}
  if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
   ads.unshift(a);alert('Preview only: added on this device. Production saves to Supabase (see README).');browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
+ if(cat=='jobs'){const a={id:Date.now(),category:'jobs',title:f.get('title'),jobType:f.get('jobType'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.job};
+  ads.unshift(a);userJobs.unshift(a);try{localStorage.setItem('lookads_jobs',JSON.stringify(userJobs))}catch(err){}alert('Preview only: job ad added on this device. Production saves to Supabase (see README).');browse('jobs');return}
  if(cat=='pets'){const a={id:Date.now(),category:'pets',title:f.get('title'),petType:f.get('petType'),breed:(f.get('breed')=='Other'&&(f.get('breedNew')||'').trim())?(f.get('breedNew')||'').trim():f.get('breed'),ageMonths:+f.get('ageMonths')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:f.get('petType')=='Cat'?IMG.cat:IMG.dog};
   ads.unshift(a);userPets.unshift(a);try{localStorage.setItem('lookads_pets',JSON.stringify(userPets))}catch(err){}alert('Preview only: pet ad added on this device. Production saves to Supabase (see README).');browse('pets','Pets');return}
  const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),partType:f.get('partType')||'',model:f.get('model'),condition:f.get('condition'),
