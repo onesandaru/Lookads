@@ -247,7 +247,7 @@ isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerS
  isVetShop?`<select id="fVetShop"><option value="">Any Shop</option>${vetShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetDoc?`<select id="fVetDoc"><option value="">Any Clinic</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isTeacher?`<select id="fSubject"><option value="">Any Subject</option>${subjectList('teachers').map(x=>`<option>${esc(x)}</option>`).join('')}</select>
- <select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Tamil</option></select>
+ <select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Both Sinhala &amp; English</option><option>Tamil</option></select>
  <select id="fGrade"><option value="">Any Grade</option>${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fMode"><option value="">Individual / Group</option><option>Individual</option><option>Group</option></select>`:
  isClass?`<select id="fClassType"><option value="">Any Class Type</option><option ${sub=='Hall Class'?'selected':''}>Hall Class</option><option ${sub=='Group Class'?'selected':''}>Group Class</option></select>`:
@@ -313,7 +313,7 @@ function results(cat,sub){
   window._list=list;return;
  }
  if(cat=='teachers'&&(!sub||sub=='Teachers')){
-  let list=ads.filter(a=>a.category=='teachers'&&(!v('fSubject')||(v('fSubject')=='other'?(!a.subject||(a.subject||'').toLowerCase()=='other'||!subjectList('teachers').slice(0,-1).map(x=>x.toLowerCase()).includes((a.subject||'').toLowerCase())):(a.subject||'').toLowerCase()==v('fSubject')))&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  let list=ads.filter(a=>a.category=='teachers'&&(!v('fSubject')||(v('fSubject')=='other'?(!a.subject||(a.subject||'').toLowerCase()=='other'||!subjectList('teachers').slice(0,-1).map(x=>x.toLowerCase()).includes((a.subject||'').toLowerCase())):(a.subject||'').toLowerCase()==v('fSubject')))&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium')||((v('fMedium')=='sinhala'||v('fMedium')=='english')&&(a.medium||'').toLowerCase()=='both sinhala & english'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
   $('res').innerHTML=`<p><b>${list.length} teachers in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
@@ -484,7 +484,7 @@ function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back
  <form onsubmit="publish(event,'teachers')">
  <input name="title" required placeholder="Teacher Name">
  ${subjectSelect('teachers','pSubjectNew')}
- <select name="medium"><option>Sinhala</option><option>English</option><option>Tamil</option></select>
+ <select name="medium"><option>Sinhala</option><option>English</option><option>Both Sinhala &amp; English</option><option>Tamil</option></select>
  <select name="grade">${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
  <select name="mode"><option>Individual</option><option>Group</option></select>
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
