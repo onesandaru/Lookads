@@ -118,8 +118,13 @@ const SAMPLE_ADS=[
  {id:7,category:'computers',title:'HP Laptop Core i5 (Used)',brand:'HP',model:'ProBook',condition:'Used',price:145000,location:'Colombo',phone:'0772620909',seller:'Sample Shop',date:'Today',views:62,sample:true,image:IMG.laptop,description:'Sample ad for preview. 16GB RAM, 512GB SSD.'},
  {id:8,category:'property',title:'Land for Sale — 10 Perches',condition:'',price:8500000,location:'Kandy',phone:'0772620909',seller:'Sample Broker',date:'Today',views:88,sample:true,image:IMG.land,description:'Sample ad for preview. Clear deeds, water and electricity.'},
  {id:9,category:'pets',title:'Puppy for Sale',condition:'',price:45000,location:'Galle',phone:'0772620909',seller:'Sample Seller',date:'Yesterday',views:120,sample:true,image:IMG.dog,description:'Sample ad for preview. Vaccinated, 2 months old.'},
- {id:10,category:'tuition',title:'A/L ICT Tuition Class — Kandy',condition:'',price:3000,location:'Kandy',phone:'0772620909',seller:'Sample Teacher',date:'Today',views:210,sample:true,image:IMG.book,description:'Sample ad for preview. Hall class, monthly fee.'},
+ {id:10,category:'tuition',title:'A/L ICT Tuition Class — Kandy',condition:'',price:3000,location:'Kandy',phone:'0772620909',seller:'Sample Teacher',date:'Today',views:210,sample:true,image:IMG.book,classType:'Hall Class',town:'Kandy',description:'Sample ad for preview. Hall class, monthly fee.'},
  {id:11,category:'courses',title:'Computer Course — Certificate',condition:'',price:35000,location:'Colombo',phone:'0772620909',seller:'Sample Institute',date:'Today',views:45,sample:true,image:IMG.book,description:'Sample ad for preview.'},
+ {id:13,category:'teachers',title:'ICT Teacher — A/L & O/L (Sample)',medium:'Sinhala',grade:'A/L',mode:'Individual',condition:'',price:2500,location:'Kandy',town:'Kandy',phone:'0770000000',seller:'Sample Teacher',date:'Today',views:64,sample:true,image:IMG.book,description:'Sample teacher profile. Individual ICT classes, Sinhala medium.'},
+ {id:14,category:'teachers',title:'Mathematics Teacher — Grade 10/11 (Sample)',medium:'English',grade:'11',mode:'Group',condition:'',price:2000,location:'Colombo',town:'Colombo',phone:'0770000000',seller:'Sample Teacher',date:'Today',views:41,sample:true,image:IMG.book,description:'Sample teacher profile. Group mathematics classes, English medium.'},
+ {id:15,category:'teachers',title:'Science Teacher — Scholarship (Sample)',medium:'Sinhala',grade:'Scholarship',mode:'Group',condition:'',price:1500,location:'Gampaha',town:'Gampaha',phone:'0770000000',seller:'Sample Teacher',date:'Yesterday',views:29,sample:true,image:IMG.book,description:'Sample teacher profile. Scholarship science classes.'},
+ {id:16,category:'tuition',title:'Grade 11 ICT Group Class (Sample)',classType:'Group Class',condition:'',price:2000,location:'Colombo',town:'Colombo',phone:'0770000000',seller:'Sample Institute',date:'Today',views:38,sample:true,image:IMG.book,description:'Sample ad for preview. Group class, monthly fee.'},
+ {id:17,category:'tuition',title:'A/L Physics Hall Class (Sample)',classType:'Hall Class',condition:'',price:3500,location:'Gampaha',town:'Gampaha',phone:'0770000000',seller:'Sample Institute',date:'Yesterday',views:52,sample:true,image:IMG.book,description:'Sample ad for preview. Hall class, monthly fee.'},
  {id:12,category:'jobs',title:'Sales Assistant Wanted',condition:'',price:65000,location:'Colombo',phone:'0772620909',seller:'Sample Company',date:'Today',views:39,sample:true,image:IMG.job,description:'Sample ad for preview. Monthly salary.'}
 ];
 if(typeof module!=='undefined')module.exports={SAMPLE_ADS};
@@ -204,14 +209,48 @@ let userRepair=[];try{userRepair=JSON.parse(localStorage.getItem('lookads_repair
 let repairCenters=[...SAMPLE_REPAIR,...userRepair];
 function repairNames(kind){return [...new Set(repairCenters.filter(x=>x.kind==kind).map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 function repairCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+
+const COMPUTER_SERVICES=['Brand New Computers','Used Computers','Laptops','Gaming PCs','Accessories','Easy Payment','Repairs'];
+const SAMPLE_COMPUTERSHOPS=[
+ {id:'cs1',name:'Kandy Computer Shop (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Brand New Computers','Laptops','Accessories'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample computer shop. Laptops and accessories with warranty.'},
+ {id:'cs2',name:'Colombo PC World (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Gaming PCs','Brand New Computers','Easy Payment'],hours:'9.00 AM - 9.00 PM',sample:true,description:'Sample computer shop. Gaming PCs and easy payment.'},
+ {id:'cs3',name:'Gampaha IT Store (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Used Computers','Laptops','Repairs'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample computer shop. Used laptops and repairs.'}];
+let userComputerShops=[];try{userComputerShops=JSON.parse(localStorage.getItem('lookads_computershops')||'[]')}catch(e){}
+let computerShops=[...SAMPLE_COMPUTERSHOPS,...userComputerShops];
+function computerShopNames(){return [...new Set(computerShops.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+const VETSHOP_SERVICES=['Pet Food','Pet Accessories','Medicine','Grooming','Aquarium','Birds & Fish'];
+const SAMPLE_VETSHOPS=[
+ {id:'vs1',name:'Kandy Pet Shop (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Pet Food','Pet Accessories','Grooming'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample vet shop. Pet food, accessories and grooming.'},
+ {id:'vs2',name:'Colombo Pet World (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Pet Food','Medicine','Aquarium'],hours:'9.00 AM - 9.00 PM',sample:true,description:'Sample vet shop. Food, medicine and aquarium items.'},
+ {id:'vs3',name:'Galle Pet Center (Sample)',location:'Galle',town:'Galle',phone:'0770000000',services:['Pet Food','Birds & Fish','Pet Accessories'],hours:'9.00 AM - 8.00 PM',sample:true,description:'Sample vet shop. Birds, fish and pet supplies.'}];
+let userVetShops=[];try{userVetShops=JSON.parse(localStorage.getItem('lookads_vetshops')||'[]')}catch(e){}
+let vetShops=[...SAMPLE_VETSHOPS,...userVetShops];
+function vetShopNames(){return [...new Set(vetShops.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+const VETDOC_SERVICES=['Consultation','Vaccination','Surgery','Home Visits','Pet Boarding','Laboratory'];
+const SAMPLE_VETDOCS=[
+ {id:'vd1',name:'Kandy Veterinary Center (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',services:['Consultation','Vaccination','Surgery'],hours:'24 Hours',emergency24:true,sample:true,description:'Sample veterinary center. 24-hour emergency service.'},
+ {id:'vd2',name:'Colombo Animal Clinic (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',services:['Consultation','Laboratory','Pet Boarding'],hours:'8.00 AM - 10.00 PM',emergency24:false,sample:true,description:'Sample veterinary clinic. Consultation and laboratory.'},
+ {id:'vd3',name:'Gampaha Vet Care (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',services:['Vaccination','Home Visits','Consultation'],hours:'9.00 AM - 8.00 PM',emergency24:false,sample:true,description:'Sample veterinary service. Vaccination and home visits.'}];
+let userVetDocs=[];try{userVetDocs=JSON.parse(localStorage.getItem('lookads_vetdoctors')||'[]')}catch(e){}
+let vetDocs=[...SAMPLE_VETDOCS,...userVetDocs];
+function vetDocNames(){return [...new Set(vetDocs.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+function vetDocCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}${x.emergency24?' <span class="badge">24h Emergency</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11','12','13','O/L','A/L'];
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Veterinary Doctors';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
- ${isRepair?`<select id="fRepair"><option value="">Any Repair Center</option>${repairNames(cat).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ ${isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ isVetShop?`<select id="fVetShop"><option value="">Any Shop</option>${vetShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ isVetDoc?`<select id="fVetDoc"><option value="">Any Doctor / Center</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ isTeacher?`<select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Tamil</option></select>
+ <select id="fGrade"><option value="">Any Grade</option>${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select id="fMode"><option value="">Individual / Group</option><option>Individual</option><option>Group</option></select>`:
+ isClass?`<select id="fClassType"><option value="">Any Class Type</option><option ${sub=='Hall Class'?'selected':''}>Hall Class</option><option ${sub=='Group Class'?'selected':''}>Group Class</option></select>`:
+ isRepair?`<select id="fRepair"><option value="">Any Repair Center</option>${repairNames(cat).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isPhoneShop?`<select id="fShop"><option value="">Any Shop</option>${phoneShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isGarage?`<select id="fGarage"><option value="">Any Garage</option>${garageNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isEmg?`<select id="fService"><option value="">Any Service Type</option>${EMG_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
@@ -225,7 +264,7 @@ function browse(cat,sub){
  ${isPhone?`<select id="fBrand"><option value="">Any Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input id="fBrand" placeholder="Any Brand">'}`}
  <select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
  ${isEmg?`<select id="fInstitute" style="grid-column:1/-1"><option value="">Any Institute</option>${instituteNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
- ${(isEmg||isGarage||isPhoneShop||isRepair)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
+ ${(isEmg||isGarage||isPhoneShop||isRepair||isCompShop||isVetShop||isVetDoc||isTeacher||isClass)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
  <input id="fModel" placeholder="Any Model">${isPhone?'':'<input id="fYear" placeholder="Any Year" inputmode="numeric">'}
  ${isPhone?'':`<select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
  <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>`}
@@ -253,6 +292,32 @@ function results(cat,sub){
  if(cat=='vehicles'&&sub=='Emergency Service'){
   let list=emgServices.filter(x=>(!v('fService')||x.serviceType.toLowerCase()==v('fService'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc'))&&(!v('fInstitute')||x.institute.toLowerCase()==v('fInstitute')));
   $('res').innerHTML=`<p><b>${list.length} services in Sri Lanka</b></p><div class="results">${list.map(emgCard).join('')||'<p>No emergency services yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+
+ if(cat=='computers'&&sub=='Computer Shops'){
+  let list=computerShops.filter(x=>(!v('fCompShop')||x.name.toLowerCase()==v('fCompShop'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} computer shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||'<p>No computer shops yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+ if(cat=='pets'&&sub=='Vet Shops'){
+  let list=vetShops.filter(x=>(!v('fVetShop')||x.name.toLowerCase()==v('fVetShop'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} vet shops in Sri Lanka</b></p><div class="results">${list.map(phoneShopCard).join('')||'<p>No vet shops yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+ if(cat=='pets'&&sub=='Veterinary Doctors'){
+  let list=vetDocs.filter(x=>(!v('fVetDoc')||x.name.toLowerCase()==v('fVetDoc'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} veterinary doctors in Sri Lanka</b></p><div class="results">${list.map(vetDocCard).join('')||'<p>No veterinary doctors yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+ if(cat=='teachers'&&(!sub||sub=='Teachers')){
+  let list=ads.filter(a=>a.category=='teachers'&&(!v('fMedium')||(a.medium||'').toLowerCase()==v('fMedium'))&&(!v('fGrade')||String(a.grade||'').toLowerCase()==v('fGrade'))&&(!v('fMode')||(a.mode||'').toLowerCase()==v('fMode'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} teachers in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No teachers yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+ if((cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition'){
+  let list=ads.filter(a=>a.category=='tuition'&&(!v('fClassType')||(a.classType||'').toLowerCase()==v('fClassType'))&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} classes in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No classes yet.</p>'}</div>`;
   window._list=list;return;
  }
  let list=ads.filter(a=>a.category==cat);
@@ -301,9 +366,50 @@ function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
- <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="ic">🏪</span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="ic">🛠️</span><b>Repair Center</b></button></div>
+ <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="ic">🏪</span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="ic">🛠️</span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="ic">🏪</span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="ic">🐾</span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="ic">🩺</span><b>Vet Doctor</b></button></div>
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
-function postForm(cat){if(cat=='repaircenter'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Repair Center</h2>
+
+function dirForm(kind,title,namePh,services,extra){return `<button class="back" onclick="addPost()">← Back</button><h2>${title}</h2>
+ <form onsubmit="publish(event,'${kind}')">
+ <input name="name" required placeholder="${namePh}">
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="town" placeholder="Town">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <fieldset><legend>Services</legend>${services.map(w=>`<label style="display:block"><input type="checkbox" name="services" value="${w}"> ${w}</label>`).join('')}</fieldset>
+ ${extra||''}
+ <input name="hours" placeholder="Opening Hours (e.g. 9.00 AM - 8.00 PM)">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Register</button></form>`}
+function postForm(cat){if(cat=='computershop'){$('app').innerHTML=dirForm('computershop','Register Computer Shop','Shop Name',COMPUTER_SERVICES);return}
+ if(cat=='vetshop'){$('app').innerHTML=dirForm('vetshop','Register Vet Shop','Shop Name',VETSHOP_SERVICES);return}
+ if(cat=='vetdoctor'){$('app').innerHTML=dirForm('vetdoctor','Register Vet Doctor / Center','Doctor / Center Name',VETDOC_SERVICES,'<label style="display:block"><input type="checkbox" name="emergency24" value="1"> 24h Emergency</label>');return}
+ if(cat=='teachers'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Teacher</h2>
+ <form onsubmit="publish(event,'teachers')">
+ <input name="title" required placeholder="Teacher Name / Subject">
+ <select name="medium"><option>Sinhala</option><option>English</option><option>Tamil</option></select>
+ <select name="grade">${TEACHER_GRADES.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select name="mode"><option>Individual</option><option>Group</option></select>
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="town" placeholder="Nearest Town">
+ <input name="price" type="number" placeholder="Fee (Rs)">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Teacher Photo (last step)<input name="photos" type="file" accept="image/*"></label>
+ <label>Posters (up to 3, last step)<input name="posters" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Register</button></form>`;return}
+ if(cat=='tuition'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Add Tuition Class</h2>
+ <form onsubmit="publish(event,'tuition')">
+ <input name="title" required placeholder="Class Title / Subject">
+ <select name="classType"><option>Hall Class</option><option>Group Class</option></select>
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="town" placeholder="City / Town">
+ <input name="price" type="number" placeholder="Monthly Fee (Rs)">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Publish</button></form>`;return}
+ if(cat=='repaircenter'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Repair Center</h2>
  <form onsubmit="publish(event,'repaircenter')">
  <input name="name" required placeholder="Repair Center Name">
  <select name="kind"><option value="mobiles">Mobile Repair</option><option value="computers">Computer Repair</option></select>
@@ -371,6 +477,13 @@ function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
  if(cat=='emergency'){const x={id:'emg'+Date.now(),institute:(f.get('institute')||'').trim(),serviceType:f.get('serviceType'),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),hours:f.get('hours'),price:+f.get('price')||0,description:f.get('description')||''};
   userEmg.push(x);emgServices.push(x);try{localStorage.setItem('lookads_emg',JSON.stringify(userEmg))}catch(err){}
   alert('Preview only: emergency service registered on this device. Production saves to Supabase (see README).');browse('vehicles','Emergency Service');return}
+
+ if(cat=='computershop'||cat=='vetshop'||cat=='vetdoctor'){const x={id:cat+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',emergency24:!!f.get('emergency24'),description:f.get('description')||''};
+  const store={computershop:[userComputerShops,computerShops,'lookads_computershops','computers','Computer Shops'],vetshop:[userVetShops,vetShops,'lookads_vetshops','pets','Vet Shops'],vetdoctor:[userVetDocs,vetDocs,'lookads_vetdoctors','pets','Veterinary Doctors']}[cat];
+  store[0].push(x);store[1].push(x);try{localStorage.setItem(store[2],JSON.stringify(store[0]))}catch(err){}
+  alert('Preview only: registered on this device. Production saves to Supabase (see README).');browse(store[3],store[4]);return}
+ if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
+  ads.unshift(a);alert('Preview only: added on this device. Production saves to Supabase (see README).');browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
  const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),partType:f.get('partType')||'',model:f.get('model'),condition:f.get('condition'),
  price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description'),seller:'You',date:'Today',views:0,
  image:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'};
