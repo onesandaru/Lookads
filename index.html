@@ -394,7 +394,7 @@ function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style
  <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
  <div class="chips">${[a.year,a.fuel,a.gear,a.mileage?a.mileage+' km':''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
  <h2 class="price" style="text-align:center;font-size:28px">Rs ${Number(a.price).toLocaleString()}</h2>
- <p class="warn">⚠ භාණ්ඩය පරීක්ෂාවට පෙර මුදල් ගෙවීමෙන් වළකින්න!</p>
+ ${['teachers','tuition','courses','jobs'].includes(a.category)?'':'<p class="warn">⚠ භාණ්ඩය පරීක්ෂාවට පෙර මුදල් ගෙවීමෙන් වළකින්න!</p>'}
  <table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>
  <h3>More Details</h3><p>${esc(a.description)}</p><p class="meta">👁 ${a.views||0} views</p>
  <div class="chips"><button class="chip" onclick="sbReport('${a.id}',this)>Report Ad</button>
