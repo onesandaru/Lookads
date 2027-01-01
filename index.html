@@ -160,16 +160,23 @@ function pickLoc(){const i=LOCS.indexOf(homeLoc);homeLoc=LOCS[(i+1)%LOCS.length]
 function doSearch(){const q=$('q').value.trim().toLowerCase();
  let list=ads.filter(a=>(!q||(a.title+' '+(a.brand||'')+' '+(a.model||'')+' '+a.location).toLowerCase().includes(q))&&(homeLoc=='Any Location'||homeLoc=='Sri Lanka'||a.location==homeLoc));
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc($('q').value||'Search')}</h2><p class="meta">${list.length} ads</p><div class="results">${list.map(card).join('')||'<p class="meta">No ads found</p>'}</div>`;window.scrollTo(0,0)}
+const VBRANDS=['Toyota','Honda','Nissan','Suzuki','Mitsubishi','Mazda','Hyundai','Kia','BMW','Mercedes-Benz','Audi','Volkswagen','Ford','Isuzu','Tata','Mahindra','Daihatsu','Subaru','Peugeot','Renault','Land Rover','Jeep','Bajaj','TVS','Yamaha','Hero','Other'];
+const PART_TYPES=['Engine','Gearbox','Suspension','Brake','Steering','Electrical','Battery','Tyre & Wheel','Body Parts','Lights','Mirror','Seat & Interior','AC','Exhaust','Clutch','Radiator','Alternator','Starter Motor','Shock Absorber','Other'];
+const PART_KW={'Tyre & Wheel':['tyre','tire','wheel','rim'],'Body Parts':['body','door','bumper','bonnet','fender'],'Lights':['light','headlight','lamp'],'Seat & Interior':['seat','interior','dashboard'],'AC':['ac','air condition','compressor'],'Gearbox':['gearbox','transmission'],'Electrical':['electrical','wiring','ecu'],'Starter Motor':['starter'],'Shock Absorber':['shock']};
+function partMatch(a,t){const txt=((a.partType||'')+' '+a.title+' '+(a.description||'')).toLowerCase();if((a.partType||'').toLowerCase()==t.toLowerCase())return true;const kw=PART_KW[t]||[t.toLowerCase()];return kw.some(k=>txt.includes(k))}
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
  ${isVeh?`<select id="fType"><option value="">Any Type</option>${['Car','SUV/Jeep','Van','Pickup','Motorbike','Three Wheeler','Lorry','Bus','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fCond"><option value="">Any Condition</option><option>Brand New</option><option>Unregistered</option><option>Used</option></select>
  <select id="fBrand"><option value="">Any Brand</option>${[...new Set(ads.filter(a=>a.brand).map(a=>a.brand))].map(x=>`<option>${x}</option>`).join('')}</select>`:
+ isParts?`<select id="fCond"><option value="">Any Condition</option><option>Brand New</option><option>Used</option></select>
+ <select id="fBrand"><option value="">Any Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>
+ <select id="fPart"><option value="">Any Part</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
  `<select id="fCond"><option value="">Any Condition</option><option>Brand New</option><option>Used</option></select>
  <input id="fBrand" placeholder="Any Brand">`}
  <select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
@@ -188,6 +195,7 @@ function results(cat,sub){
  if(v('fLoc'))list=list.filter(a=>a.location.toLowerCase()==v('fLoc'));
  if(v('fCond'))list=list.filter(a=>(a.condition||'').toLowerCase()==v('fCond'));
  if(v('fBrand'))list=list.filter(a=>(a.brand||'').toLowerCase().includes(v('fBrand')));
+ if(v('fPart'))list=list.filter(a=>v('fPart')=='other'?!PART_TYPES.slice(0,-1).some(t=>partMatch(a,t)):partMatch(a,$('fPart').value));
  if(v('fType'))list=list.filter(a=>(a.vehicleType||'').toLowerCase()==v('fType'));
  if(v('fModel'))list=list.filter(a=>(a.model||'').toLowerCase().includes(v('fModel')));
  if(v('fYear'))list=list.filter(a=>String(a.year)==v('fYear'));
@@ -232,14 +240,14 @@ function addPost(){$('topbar').style.display='none';
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
 function postForm(cat){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Ad — ${cat}</h2>
  <form onsubmit="publish(event,'${cat}')">
- <input name="title" required placeholder="Title"><input name="brand" placeholder="Brand"><input name="model" placeholder="Model">
+ <input name="title" required placeholder="Title">${cat=='vehicles'?`<select name="brand"><option value="">Any Brand</option>${VBRANDS.map(x=>`<option>${x}</option>`).join('')}</select><select name="partType"><option value="">Part Type (Spare Parts only)</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input name="brand" placeholder="Brand">'}<input name="model" placeholder="Model">
  <select name="condition"><option>Used</option><option>Brand New</option><option>Unregistered</option></select>
  <input name="price" type="number" required placeholder="Price (Rs)"><select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
  <input name="phone" required placeholder="Phone / WhatsApp"><textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`}
 function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
- const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),model:f.get('model'),condition:f.get('condition'),
+ const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),partType:f.get('partType')||'',model:f.get('model'),condition:f.get('condition'),
  price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description'),seller:'You',date:'Today',views:0,
  image:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800'};
  ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');detail(a.id)}
