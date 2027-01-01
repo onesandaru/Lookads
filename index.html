@@ -406,7 +406,9 @@ function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style
  window.scrollTo(0,0)}
 function toggleFav(id,el){favs.has(id)?favs.delete(id):favs.add(id);localStorage.setItem('lookads_favs',JSON.stringify([...favs]));el.textContent=favs.has(id)?'★ Saved':'☆ Save Ad'}
 function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has(a.id));
- $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>My Ads / Saved</h2><div class="results">${l.map(card).join('')||emptyMsg()}</div>
+ let pend=[];try{pend=JSON.parse(localStorage.getItem('lookads_pending')||'[]')}catch(e){}
+ const pendHtml=pend.length?`<h3>${lang=='ta'?'அங்கீகாரத்திற்காக காத்திருக்கிறது':lang=='en'?'Pending approval':'Approval එක බලාපොරොත්තුවෙන්'}</h3>`+pend.map(x=>`<p class="meta">⏳ ${esc(x.title||'')} — ${lang=='ta'?'அங்கீகாரத்திற்குப் பிறகு தளத்தில் தோன்றும்':lang=='en'?'will appear on the site after approval':'Approval එකෙන් පසු site එකේ පේනවා'}</p>`).join(''):'';
+ $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>My Ads / Saved</h2>${pendHtml}<div class="results">${l.map(card).join('')||emptyMsg()}</div>
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
@@ -667,7 +669,7 @@ async function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
  const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand')||'',partType:f.get('partType')||'',model:f.get('model')||'',condition:f.get('condition')||'',vtype:f.get('vtype')||'',type:f.get('vtype')||f.get('ctype')||'',year:+f.get('year')||null,trim:f.get('trim')||'',fuel:f.get('fuel')||'',gear:f.get('gear')||'',mileage:+f.get('mileage')||null,storage:f.get('storage')||'',ram:f.get('ram')||'',warranty:f.get('warranty')||'',processor:f.get('processor')||'',
  price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description'),seller:'You',date:'Today',views:0,
  image:(window._wmImgs&&window._wmImgs[0])||'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800',images:window._wmImgs||[]};
- ads.unshift(a);await sbSave(cat,a);detail(a.id)}
+ ads.unshift(a);await sbSave(cat,a);browse(cat)}
 $('q').addEventListener('input',()=>{if($('app').querySelector('.grid'))return});
 home();
 </script><script>
@@ -779,13 +781,36 @@ async function sbSave(cat,item){
     const isDir=!!SB_DIR_KIND[cat];
     const table=isDir?'directory_listings':'ads';
     const row=isDir?listingToRow(cat,item):adToRow(item);
-    const r=await sbFetch('/rest/v1/'+table,
-      {method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),
+    /* return=minimal: pending rows are not publicly selectable, so
+       RETURNING would fail RLS once approval.sql is run. */
+    await sbFetch('/rest/v1/'+table,
+      {method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),
        body:JSON.stringify(row)});
-    const saved=(await r.json())[0];
-    if(saved&&saved.id) item.id=saved.id;
+    /* Approval system: not visible until owner approves. Remove from
+       every visible list + device caches; keep a Pending note in My Ads. */
+    const drop=arr=>{try{const i=arr.indexOf(item);if(i>=0)arr.splice(i,1)}catch(e){}};
+    [typeof ads!=='undefined'?ads:[],typeof garages!=='undefined'?garages:[],
+     typeof emgServices!=='undefined'?emgServices:[],typeof phoneShops!=='undefined'?phoneShops:[],
+     typeof repairCenters!=='undefined'?repairCenters:[],typeof computerShops!=='undefined'?computerShops:[],
+     typeof vetShops!=='undefined'?vetShops:[],typeof vetDocs!=='undefined'?vetDocs:[],
+     typeof brokers!=='undefined'?brokers:[],typeof institutes!=='undefined'?institutes:[]].forEach(drop);
+    try{
+      for(const k of Object.keys(localStorage)){
+        if(!k.startsWith('lookads_')||k==='lookads_pending'||k==='lookads_visitor_id'||k==='lookads_favs')continue;
+        try{const v=JSON.parse(localStorage.getItem(k)||'[]');
+          if(Array.isArray(v)){const f=v.filter(x=>x&&x.id!==item.id);
+            if(f.length!==v.length)localStorage.setItem(k,JSON.stringify(f));}}catch(e){}
+      }
+      const pend=JSON.parse(localStorage.getItem('lookads_pending')||'[]');
+      pend.unshift({title:item.title||item.name||item.institute||'Ad',cat,at:Date.now()});
+      localStorage.setItem('lookads_pending',JSON.stringify(pend.slice(0,50)));
+    }catch(e){}
     if(typeof updateCount==='function') updateUserCount();
-    alert('Published ✓ Your ad is now live on lookads.lk');
+    alert(typeof lang!=='undefined'&&lang=='ta'
+      ?'உங்கள் விளம்பரம் கிடைத்தது! அங்கீகாரத்திற்குப் பிறகு தளத்தில் தோன்றும்.'
+      :typeof lang!=='undefined'&&lang=='en'
+      ?'Your ad was received! It will appear on the site after approval.'
+      :'දැන්වීම ලැබුණා! Approval එකෙන් පසු site එකේ පේනවා.');
     return true;
   }catch(e){
     console.error(e);
