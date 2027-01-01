@@ -116,7 +116,7 @@ const SAMPLE_ADS=[
  {id:5,category:'vehicles',title:'Honda Dio Scooter (Used)',brand:'Honda',model:'Dio',year:2020,vehicleType:'Motorbike',condition:'Used',fuel:'Petrol',gear:'Automatic',engine:110,mileage:21000,price:485000,location:'Kandy',phone:'0772620909',seller:'Sample Seller',date:'2 days ago',views:33,sample:true,image:IMG.bike,description:'Sample ad for preview.'},
  {id:6,category:'mobiles',title:'Samsung Galaxy Phone (Used)',brand:'Samsung',model:'Galaxy',condition:'Used',price:68500,location:'Kandy',phone:'0772620909',seller:'City Phone Shop (Sample)',date:'Today',views:77,sample:true,image:IMG.phone,description:'Sample ad for preview. Warranty available.'},
  {id:7,category:'computers',title:'HP Laptop Core i5 (Used)',brand:'HP',model:'ProBook',condition:'Used',price:145000,location:'Colombo',phone:'0772620909',seller:'Sample Shop',date:'Today',views:62,sample:true,image:IMG.laptop,description:'Sample ad for preview. 16GB RAM, 512GB SSD.'},
- {id:8,category:'property',title:'Land for Sale — 10 Perches',condition:'',price:8500000,location:'Kandy',phone:'0772620909',seller:'Sample Broker',date:'Today',views:88,sample:true,image:IMG.land,description:'Sample ad for preview. Clear deeds, water and electricity.'},
+ {id:8,category:'property',sub:'Land Sale',perches:10,title:'Land for Sale — 10 Perches',condition:'',price:8500000,location:'Kandy',phone:'0772620909',seller:'Sample Broker',date:'Today',views:88,sample:true,image:IMG.land,description:'Sample ad for preview. Clear deeds, water and electricity.'},
  {id:9,category:'pets',title:'Puppy for Sale',condition:'',price:45000,location:'Galle',phone:'0772620909',seller:'Sample Seller',date:'Yesterday',views:120,sample:true,image:IMG.dog,description:'Sample ad for preview. Vaccinated, 2 months old.'},
  {id:10,category:'tuition',title:'A/L ICT Tuition Class — Kandy',condition:'',price:3000,location:'Kandy',phone:'0772620909',seller:'Sample Teacher',date:'Today',views:210,sample:true,image:IMG.book,classType:'Hall Class',town:'Kandy',description:'Sample ad for preview. Hall class, monthly fee.'},
  {id:11,category:'courses',title:'Computer Course — Certificate',condition:'',price:35000,location:'Colombo',phone:'0772620909',seller:'Sample Institute',date:'Today',views:45,sample:true,image:IMG.book,description:'Sample ad for preview.'},
@@ -125,6 +125,9 @@ const SAMPLE_ADS=[
  {id:15,category:'teachers',title:'Science Teacher — Scholarship (Sample)',medium:'Sinhala',grade:'Scholarship',mode:'Group',condition:'',price:1500,location:'Gampaha',town:'Gampaha',phone:'0770000000',seller:'Sample Teacher',date:'Yesterday',views:29,sample:true,image:IMG.book,description:'Sample teacher profile. Scholarship science classes.'},
  {id:16,category:'tuition',title:'Grade 11 ICT Group Class (Sample)',classType:'Group Class',condition:'',price:2000,location:'Colombo',town:'Colombo',phone:'0770000000',seller:'Sample Institute',date:'Today',views:38,sample:true,image:IMG.book,description:'Sample ad for preview. Group class, monthly fee.'},
  {id:17,category:'tuition',title:'A/L Physics Hall Class (Sample)',classType:'Hall Class',condition:'',price:3500,location:'Gampaha',town:'Gampaha',phone:'0770000000',seller:'Sample Institute',date:'Yesterday',views:52,sample:true,image:IMG.book,description:'Sample ad for preview. Hall class, monthly fee.'},
+ {id:18,category:'property',sub:'Land Sale',perches:6,title:'Land for Sale — 6 Perches (Sample)',condition:'',price:12000000,location:'Colombo',phone:'0770000000',seller:'Sample Broker',date:'Today',views:45,sample:true,image:IMG.land,description:'Sample land ad. Residential land, clear deeds.'},
+ {id:19,category:'property',sub:'Building Rent',sqft:2400,floors:2,title:'Building for Rent — Kandy (Sample)',condition:'',price:150000,location:'Kandy',phone:'0770000000',seller:'Sample Broker',date:'Today',views:52,sample:true,image:IMG.land,description:'Sample building rent ad. 2 floors, parking available.'},
+ {id:20,category:'property',sub:'Building Rent',sqft:5000,floors:5,title:'Building for Rent — Colombo (Sample)',condition:'',price:350000,location:'Colombo',phone:'0770000000',seller:'Sample Broker',date:'Yesterday',views:61,sample:true,image:IMG.land,description:'Sample building rent ad. 5 floors, lift available.'},
  {id:12,category:'jobs',title:'Sales Assistant Wanted',condition:'',price:65000,location:'Colombo',phone:'0772620909',seller:'Sample Company',date:'Today',views:39,sample:true,image:IMG.job,description:'Sample ad for preview. Monthly salary.'}
 ];
 if(typeof module!=='undefined')module.exports={SAMPLE_ADS};
@@ -235,15 +238,31 @@ let userVetDocs=[];try{userVetDocs=JSON.parse(localStorage.getItem('lookads_vetd
 let vetDocs=[...SAMPLE_VETDOCS,...userVetDocs];
 function vetDocNames(){return [...new Set(vetDocs.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
 function vetDocCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}${x.emergency24?' <span class="badge">24h Emergency</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.services&&x.services.length?`<div class="chips">${x.services.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
+const SAMPLE_BROKERS=[
+ {id:'br1',name:'Kandy Land Brokers (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',sample:true,description:'Sample broker. Land and building sales in Kandy area.'},
+ {id:'br2',name:'Colombo Property Brokers (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',sample:true,description:'Sample broker. Land, houses and buildings in Colombo.'},
+ {id:'br3',name:'Gampaha Land Sales (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',sample:true,description:'Sample broker. Land sales in Gampaha district.'}];
+let userBrokers=[];try{userBrokers=JSON.parse(localStorage.getItem('lookads_brokers')||'[]')}catch(e){}
+let brokers=[...SAMPLE_BROKERS,...userBrokers];
+function brokerNames(){return [...new Set(brokers.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+function brokerCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div><p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a></div></div></div>`}
 const TEACHER_GRADES=['1','2','3','4','5','Scholarship','6','7','8','9','10','11','12','13','O/L','A/L'];
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';const isLand=cat=='property'&&(!sub||sub=='Land Sale');const isBroker=cat=='property'&&sub=='Contact Broker';const isBuilding=cat=='property'&&sub=='Building Rent';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
- ${isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ ${isBroker?`<select id="fBroker"><option value="">Any Broker</option>${brokerNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+isLand?`<select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
+ <input id="fMin" placeholder="Min Price" inputmode="numeric"><input id="fMax" placeholder="Max Price" inputmode="numeric">
+ <input id="fMinPerches" placeholder="Min Perches" inputmode="numeric"><input id="fMaxPerches" placeholder="Max Perches" inputmode="numeric">`:
+isBuilding?`<select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
+ <input id="fMin" placeholder="Min Price" inputmode="numeric"><input id="fMax" placeholder="Max Price" inputmode="numeric">
+ <input id="fMinSqft" placeholder="Min Sq Ft" inputmode="numeric"><input id="fMaxSqft" placeholder="Max Sq Ft" inputmode="numeric">
+ <select id="fFloors"><option value="">Any Floors</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>`:
+isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetShop?`<select id="fVetShop"><option value="">Any Shop</option>${vetShopNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isVetDoc?`<select id="fVetDoc"><option value="">Any Clinic</option>${vetDocNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
  isTeacher?`<select id="fMedium"><option value="">Any Medium</option><option>Sinhala</option><option>English</option><option>Tamil</option></select>
@@ -262,9 +281,9 @@ function browse(cat,sub){
  <select id="fPart"><option value="">Any Part</option>${PART_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
  `<select id="fCond"><option value="">Any Condition</option><option>Brand New</option><option>Used</option></select>
  ${isPhone?`<select id="fBrand"><option value="">Any Brand</option>${PBRANDS.map(x=>`<option>${x}</option>`).join('')}</select>`:'<input id="fBrand" placeholder="Any Brand">'}`}
- <select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
+ ${(isLand||isBuilding)?'':`<select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>`}
  ${isEmg?`<select id="fInstitute" style="grid-column:1/-1"><option value="">Any Institute</option>${instituteNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
- ${(isEmg||isGarage||isPhoneShop||isRepair||isCompShop||isVetShop||isVetDoc||isTeacher||isClass)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
+ ${(isEmg||isGarage||isPhoneShop||isRepair||isCompShop||isVetShop||isVetDoc||isTeacher||isClass||isLand||isBroker||isBuilding)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
  <input id="fModel" placeholder="Any Model">${isPhone?'':'<input id="fYear" placeholder="Any Year" inputmode="numeric">'}
  ${isPhone?'':`<select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
  <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>`}
@@ -320,6 +339,24 @@ function results(cat,sub){
   $('res').innerHTML=`<p><b>${list.length} classes in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No classes yet.</p>'}</div>`;
   window._list=list;return;
  }
+ if(cat=='property'&&sub=='Contact Broker'){
+  let list=brokers.filter(x=>(!v('fBroker')||x.name.toLowerCase()==v('fBroker'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} brokers in Sri Lanka</b></p><div class="results">${list.map(brokerCard).join('')||'<p>No brokers yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+ if(cat=='property'&&(!sub||sub=='Land Sale')){
+  const per=a=>a.perches||parseFloat((String(a.title).match(/([\d.]+)\s*perch/i)||[])[1])||null;
+  let list=ads.filter(a=>a.category=='property'&&(!a.sub||a.sub=='Land Sale')&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc'))&&(!num('fMin')||a.price>=num('fMin'))&&(!num('fMax')||a.price<=num('fMax'))&&(!num('fMinPerches')||(per(a)&&per(a)>=num('fMinPerches')))&&(!num('fMaxPerches')||(per(a)&&per(a)<=num('fMaxPerches'))));
+  list.sort((a,b)=>b.id-a.id);
+  $('res').innerHTML=`<p><b>${list.length} land ads in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No land ads yet.</p>'}</div>`;
+  window._list=list;return;
+ }
+ if(cat=='property'&&sub=='Building Rent'){
+  let list=ads.filter(a=>a.category=='property'&&a.sub=='Building Rent'&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc'))&&(!num('fMin')||a.price>=num('fMin'))&&(!num('fMax')||a.price<=num('fMax'))&&(!num('fMinSqft')||(a.sqft&&a.sqft>=num('fMinSqft')))&&(!num('fMaxSqft')||(a.sqft&&a.sqft<=num('fMaxSqft')))&&(!v('fFloors')||(v('fFloors')=='5+'?(a.floors>=5):a.floors==parseInt(v('fFloors')))));
+  list.sort((a,b)=>b.id-a.id);
+  $('res').innerHTML=`<p><b>${list.length} buildings in Sri Lanka</b></p><div class="results">${list.map(card).join('')||'<p>No buildings yet.</p>'}</div>`;
+  window._list=list;return;
+ }
  let list=ads.filter(a=>a.category==cat);
  const q=$('q').value.trim().toLowerCase(); if(q)list=list.filter(a=>(a.title+a.brand+a.model).toLowerCase().includes(q));
  if(v('fLoc'))list=list.filter(a=>a.location.toLowerCase()==v('fLoc'));
@@ -341,10 +378,10 @@ function sortRes(s,cat,sub){let l=window._list||[];if(s.includes('Low'))l.sort((
 function card(a){return `<button class="card" onclick="detail(${a.id})"><img src="${a.image}" alt=""><div class="b">
  ${a.sample?'<span class="badge">Sample</span>':''} ${a.featured?'<span class="badge">Promoted</span>':''}
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
- <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel].filter(Boolean).join(' • '))}</div>
+ <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':''].filter(Boolean).join(' • '))}</div>
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
- const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Ad Date',a.date]].filter(r=>r[1]);
+ const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Ad Date',a.date]].filter(r=>r[1]);
  $('app').innerHTML=`<div class="detail"><button class="back" onclick="browse('${a.category}')">← Back to results</button>
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
@@ -366,7 +403,7 @@ function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
- <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="ic">🏪</span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="ic">🛠️</span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="ic">🏪</span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="ic">🐾</span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="ic">🩺</span><b>Vet Clinic</b></button></div>
+ <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button><button class="cat" onclick="postForm('phoneshop')"><span class="ic">🏪</span><b>Phone Shop</b></button><button class="cat" onclick="postForm('repaircenter')"><span class="ic">🛠️</span><b>Repair Center</b></button><button class="cat" onclick="postForm('computershop')"><span class="ic">🏪</span><b>Computer Shop</b></button><button class="cat" onclick="postForm('vetshop')"><span class="ic">🐾</span><b>Vet Shop</b></button><button class="cat" onclick="postForm('vetdoctor')"><span class="ic">🩺</span><b>Vet Clinic</b></button><button class="cat" onclick="postForm('building')"><span class="ic">🏢</span><b>Building Rent</b></button><button class="cat" onclick="postForm('broker')"><span class="ic">🤝</span><b>Broker</b></button></div>
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
 
 function dirForm(kind,title,namePh,services,extra){return `<button class="back" onclick="addPost()">← Back</button><h2>${title}</h2>
@@ -381,7 +418,37 @@ function dirForm(kind,title,namePh,services,extra){return `<button class="back" 
  <textarea name="description" placeholder="Description"></textarea>
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Register</button></form>`}
-function postForm(cat){if(cat=='computershop'){$('app').innerHTML=dirForm('computershop','Register Computer Shop','Shop Name',COMPUTER_SERVICES);return}
+function postForm(cat){if(cat=='broker'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Broker</h2>
+ <form onsubmit="publish(event,'broker')">
+ <input name="name" required placeholder="Broker Name">
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="town" placeholder="Town">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Register</button></form>`;return}
+ if(cat=='property'||cat=='land'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Land Sale Ad</h2>
+ <form onsubmit="publish(event,'land')">
+ <input name="title" required placeholder="Title">
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="price" type="number" required placeholder="Price (Rs)">
+ <input name="perches" type="number" step="any" placeholder="Perches">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Publish</button></form>`;return}
+ if(cat=='building'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Post Building Rent Ad</h2>
+ <form onsubmit="publish(event,'building')">
+ <input name="title" required placeholder="Title">
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="price" type="number" required placeholder="Price / Rent (Rs)">
+ <input name="sqft" type="number" placeholder="Sq Ft">
+ <select name="floors"><option value="">Floors</option><option>1</option><option>2</option><option>3</option><option>4</option><option value="5">5+</option></select>
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Publish</button></form>`;return}
+ if(cat=='computershop'){$('app').innerHTML=dirForm('computershop','Register Computer Shop','Shop Name',COMPUTER_SERVICES);return}
  if(cat=='vetshop'){$('app').innerHTML=dirForm('vetshop','Register Vet Shop','Shop Name',VETSHOP_SERVICES);return}
  if(cat=='vetdoctor'){$('app').innerHTML=dirForm('vetdoctor','Register Vet Clinic','Clinic Name',VETDOC_SERVICES,'<label style="display:block"><input type="checkbox" name="emergency24" value="1"> 24h Emergency</label>');return}
  if(cat=='teachers'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Teacher</h2>
@@ -482,6 +549,11 @@ function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
   const store={computershop:[userComputerShops,computerShops,'lookads_computershops','computers','Computer Shops'],vetshop:[userVetShops,vetShops,'lookads_vetshops','pets','Vet Shops'],vetdoctor:[userVetDocs,vetDocs,'lookads_vetdoctors','pets','Vet Clinic']}[cat];
   store[0].push(x);store[1].push(x);try{localStorage.setItem(store[2],JSON.stringify(store[0]))}catch(err){}
   alert('Preview only: registered on this device. Production saves to Supabase (see README).');browse(store[3],store[4]);return}
+ if(cat=='broker'){const x={id:'br'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),description:f.get('description')||''};
+  userBrokers.push(x);brokers.push(x);try{localStorage.setItem('lookads_brokers',JSON.stringify(userBrokers))}catch(err){}
+  alert('Preview only: broker registered on this device. Production saves to Supabase (see README).');browse('property','Contact Broker');return}
+ if(cat=='land'||cat=='building'){const a={id:Date.now(),category:'property',sub:cat=='land'?'Land Sale':'Building Rent',title:f.get('title'),perches:+f.get('perches')||null,sqft:+f.get('sqft')||null,floors:+f.get('floors')||null,condition:'',price:+f.get('price'),location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.land};
+  ads.unshift(a);alert('Preview only: ad added on this device. Production saves to Supabase (see README).');browse('property',a.sub);return}
  if(cat=='teachers'||cat=='tuition'){const a={id:Date.now(),category:cat,title:f.get('title'),medium:f.get('medium')||'',grade:f.get('grade')||'',mode:f.get('mode')||'',classType:f.get('classType')||'',town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:IMG.book};
   ads.unshift(a);alert('Preview only: added on this device. Production saves to Supabase (see README).');browse(cat=='teachers'?'teachers':'teachers',cat=='teachers'?'Teachers':'Tuition Classes');return}
  const a={id:Date.now(),category:cat,title:f.get('title'),brand:f.get('brand'),partType:f.get('partType')||'',model:f.get('model'),condition:f.get('condition'),
