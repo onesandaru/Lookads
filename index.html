@@ -172,15 +172,25 @@ const SAMPLE_EMG=[
 let userEmg=[];try{userEmg=JSON.parse(localStorage.getItem('lookads_emg')||'[]')}catch(e){}
 let emgServices=[...SAMPLE_EMG,...userEmg];
 function instituteNames(){return [...new Set(emgServices.map(x=>x.institute).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+const GARAGE_WORK=['Painting','Hybrid Repairing','Hybrid Battery Repair','Electric Repair','Dual Clutch Repair','Engine Repair','Gearbox Repair','Suspension Repair','Brake Repair','AC Repair','Denting','Scanning / Diagnostics','Other'];
+const SAMPLE_GARAGES=[
+ {id:'gar1',name:'Kandy Auto Care (Sample)',location:'Kandy',town:'Kandy',phone:'0770000000',work:['Hybrid Repairing','Hybrid Battery Repair','Scanning / Diagnostics'],hours:'8.00 AM - 6.00 PM',open7:true,sample:true,description:'Sample garage. Hybrid and electric vehicle specialists.'},
+ {id:'gar2',name:'Colombo Motor Works (Sample)',location:'Colombo',town:'Colombo',phone:'0770000000',work:['Painting','Denting','Engine Repair'],hours:'8.00 AM - 7.00 PM',open7:false,sample:true,description:'Sample garage. Painting, denting and engine repair.'},
+ {id:'gar3',name:'Gampaha Hybrid Center (Sample)',location:'Gampaha',town:'Gampaha',phone:'0770000000',work:['Dual Clutch Repair','Electric Repair','Gearbox Repair'],hours:'8.00 AM - 6.00 PM',open7:true,sample:true,description:'Sample garage. Dual clutch and electric repair.'}];
+let userGarages=[];try{userGarages=JSON.parse(localStorage.getItem('lookads_garages')||'[]')}catch(e){}
+let garages=[...SAMPLE_GARAGES,...userGarages];
+function garageNames(){return [...new Set(garages.map(x=>x.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b))}
+function garageCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.name)}</h3><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.work&&x.work.length?`<div class="chips">${x.work.map(w=>`<span class="chip">${esc(w)}</span>`).join('')}</div>`:''}${x.hours?`<div class="meta">🕐 ${esc(x.hours)}${x.open7?' • Open 7 Days':''}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a><a class="chip" target="_blank" href="https://www.google.com/maps/search/${encodeURIComponent(x.name+' '+[x.town,x.location].filter(Boolean).join(' '))}">Directions</a></div></div></div>`}
 function emgCard(x){return `<div class="card"><div class="b">${x.sample?'<span class="badge">Sample</span>':''}<h3>${esc(x.institute)}</h3><div class="meta">${esc(x.serviceType)}${x.hours?' • '+esc(x.hours):''}</div><div class="meta">📍 ${esc([x.town,x.location].filter(Boolean).join(', '))}</div>${x.price?`<div class="price">From Rs ${Number(x.price).toLocaleString()}</div>`:''}<p class="meta">${esc(x.description||'')}</p><div class="chips"><a class="chip" href="tel:${esc(x.phone)}">📞 Call</a><a class="chip" target="_blank" href="https://wa.me/94${String(x.phone).replace(/^0/,'')}">WhatsApp</a></div></div></div>`}
 function browse(cat,sub){
  $('topbar').style.display='none';
  const subs=HUBS[cat]||[]; sub=sub||subs[0]||'';
- const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';
+ const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2 style="display:inline">${esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat]))}</h2>
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${s}</button>`).join('')}</div>
  <div class="filters">
- ${isEmg?`<select id="fService"><option value="">Any Service Type</option>${EMG_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
+ ${isGarage?`<select id="fGarage"><option value="">Any Garage</option>${garageNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
+ isEmg?`<select id="fService"><option value="">Any Service Type</option>${EMG_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
  isVeh?`<select id="fType"><option value="">Any Type</option>${['Car','SUV/Jeep','Van','Pickup','Motorbike','Three Wheeler','Lorry','Bus','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
  <select id="fCond"><option value="">Any Condition</option><option>Brand New</option><option>Unregistered</option><option>Used</option></select>
  <select id="fBrand"><option value="">Any Brand</option>${[...new Set(ads.filter(a=>a.brand).map(a=>a.brand))].map(x=>`<option>${x}</option>`).join('')}</select>`:
@@ -191,7 +201,7 @@ function browse(cat,sub){
  <input id="fBrand" placeholder="Any Brand">`}
  <select id="fLoc">${LOCS.map(x=>`<option ${x=='Sri Lanka'?'value=""':''}>${x=='Sri Lanka'?'Any Location':x}</option>`).join('')}</select>
  ${isEmg?`<select id="fInstitute" style="grid-column:1/-1"><option value="">Any Institute</option>${instituteNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:''}
- ${isEmg?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
+ ${(isEmg||isGarage)?'':`<details style="grid-column:1/-1"><summary><b>More Filters</b></summary><div class="filters" style="box-shadow:none;padding:10px 0">
  <input id="fModel" placeholder="Any Model"><input id="fYear" placeholder="Any Year" inputmode="numeric">
  <select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
  <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>
@@ -201,6 +211,11 @@ function browse(cat,sub){
 }
 function results(cat,sub){
  const v=id=>($(id)?.value||'').trim().toLowerCase(), num=id=>parseFloat($(id)?.value)||null;
+ if(cat=='vehicles'&&sub=='Garage'){
+  let list=garages.filter(x=>(!v('fGarage')||x.name.toLowerCase()==v('fGarage'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc')));
+  $('res').innerHTML=`<p><b>${list.length} garages in Sri Lanka</b></p><div class="results">${list.map(garageCard).join('')||'<p>No garages yet.</p>'}</div>`;
+  window._list=list;return;
+ }
  if(cat=='vehicles'&&sub=='Emergency Service'){
   let list=emgServices.filter(x=>(!v('fService')||x.serviceType.toLowerCase()==v('fService'))&&(!v('fLoc')||x.location.toLowerCase()==v('fLoc'))&&(!v('fInstitute')||x.institute.toLowerCase()==v('fInstitute')));
   $('res').innerHTML=`<p><b>${list.length} services in Sri Lanka</b></p><div class="results">${list.map(emgCard).join('')||'<p>No emergency services yet.</p>'}</div>`;
@@ -252,9 +267,21 @@ function myAds(){$('topbar').style.display='none';const l=ads.filter(a=>favs.has
  <p class="meta">Delete is site-owner only. Posters can mark an ad Sold / Active (production: Supabase Auth + RLS).</p>`}
 function addPost(){$('topbar').style.display='none';
  $('app').innerHTML=`<button class="back" onclick="home()">← Back</button><h2>Add Post</h2>
- <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button></div>
+ <div class="grid">${CATS.map(c=>`<button class="cat" onclick="postForm('${c[0]}')"><span class="ic">${c[1]}</span><b>${c[2]}</b></button>`).join('')}<button class="cat" onclick="postForm('emergency')"><span class="ic">🚨</span><b>Emergency Service</b></button><button class="cat" onclick="postForm('garage')"><span class="ic">🔧</span><b>Garage</b></button></div>
  <p class="meta">All directory forms (Garage, Emergency, Shops, Repair Centers, Vet, Broker, Institutes) connect here in production — see docs/FEATURES.md.</p>`}
-function postForm(cat){if(cat=='emergency'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Emergency Service</h2>
+function postForm(cat){if(cat=='garage'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Garage</h2>
+ <form onsubmit="publish(event,'garage')">
+ <input name="name" required placeholder="Garage Name">
+ <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
+ <input name="town" placeholder="Town">
+ <input name="phone" required placeholder="Phone / WhatsApp">
+ <fieldset><legend>Work Types</legend>${GARAGE_WORK.map(w=>`<label style="display:block"><input type="checkbox" name="work" value="${w}"> ${w}</label>`).join('')}</fieldset>
+ <input name="hours" placeholder="Opening Hours (e.g. 8.00 AM - 6.00 PM)">
+ <label style="display:block"><input type="checkbox" name="open7" value="1"> Open 7 Days</label>
+ <textarea name="description" placeholder="Description"></textarea>
+ <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
+ <button class="btn purple">Register</button></form>`;return}
+ if(cat=='emergency'){$('app').innerHTML=`<button class="back" onclick="addPost()">← Back</button><h2>Register Emergency Service</h2>
  <form onsubmit="publish(event,'emergency')">
  <input name="institute" required placeholder="Institute Name">
  <select name="serviceType">${EMG_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>
@@ -275,6 +302,9 @@ function postForm(cat){if(cat=='emergency'){$('app').innerHTML=`<button class="b
  <label>Photos (last step, up to 5)<input name="photos" type="file" accept="image/*" multiple></label>
  <button class="btn purple">Publish</button></form>`}
 function publish(e,cat){e.preventDefault();const f=new FormData(e.target);
+ if(cat=='garage'){const x={id:'gar'+Date.now(),name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),work:f.getAll('work'),hours:f.get('hours')||'',open7:!!f.get('open7'),description:f.get('description')||''};
+  userGarages.push(x);garages.push(x);try{localStorage.setItem('lookads_garages',JSON.stringify(userGarages))}catch(err){}
+  alert('Preview only: garage registered on this device. Production saves to Supabase (see README).');browse('vehicles','Garage');return}
  if(cat=='emergency'){const x={id:'emg'+Date.now(),institute:(f.get('institute')||'').trim(),serviceType:f.get('serviceType'),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),hours:f.get('hours'),price:+f.get('price')||0,description:f.get('description')||''};
   userEmg.push(x);emgServices.push(x);try{localStorage.setItem('lookads_emg',JSON.stringify(userEmg))}catch(err){}
   alert('Preview only: emergency service registered on this device. Production saves to Supabase (see README).');browse('vehicles','Emergency Service');return}
