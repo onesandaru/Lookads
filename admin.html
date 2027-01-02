@@ -253,12 +253,21 @@ function showApproveMsg(item){
   }
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }
+async function sendApprovalEmail(table,id){
+  // Fail-soft: until the send-approval-email Edge Function is deployed
+  // this just no-ops; the WhatsApp fallback button still shows.
+  try{
+    const r=await api('/functions/v1/send-approval-email',
+      {method:'POST',body:JSON.stringify({table,id})});
+    if(r.ok){const d=await r.json().catch(()=>({}));if(d.sent)toast('📧 Approval email එක poster ට ගියා')}
+  }catch(e){}
+}
 async function act(table,id,status){
   const pool=table==='ads'?[...data.pendingAds,...data.approvedAds]:data.pendingListings;
   const item=pool.find(x=>String(x.id)===String(id));
   const r=await api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),
     {method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})});
-  if(r.ok){toast(status==='active'?'✓ Approved — site එකේ පේනවා':'Rejected / hidden');if(status==='active')showApproveMsg(item);loadAll()}
+  if(r.ok){toast(status==='active'?'✓ Approved — site එකේ පේනවා':'Rejected / hidden');if(status==='active'){showApproveMsg(item);sendApprovalEmail(table,id)}loadAll()}
   else toast('වැඩේ වුණේ නෑ ('+r.status+') — admin-panel.sql run කළාද බලන්න');
 }
 async function del(table,id){
