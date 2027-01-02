@@ -423,11 +423,12 @@ function card(a){return `<button class="card" onclick="detail('${a.id}')"><img s
  <h3>${esc(a.title)}</h3><div class="meta">${esc([a.brand,a.model,a.year].filter(Boolean).join(' '))}</div>
  <div class="meta">${esc([a.mileage?a.mileage+' km':'',a.fuel,a.perches?a.perches+' Perches':'',a.sqft?a.sqft+' Sq Ft':'',a.floors?a.floors+' Floors':'',a.subject?subjectLabel(a.subject):'',a.courseType,a.medium?a.medium+' Medium':'',a.mode,a.jobType,a.petType,a.breed,a.ageMonths?a.ageMonths+' months':''].filter(Boolean).join(' • '))}</div>
  <div class="price">Rs ${Number(a.price).toLocaleString()}</div><div class="meta">📍 ${esc(a.location)} • ${esc(a.date)}</div></div></button>`}
+function galShow(i,el){const m=$('galMain');if(m)m.src=el.src;const c=$('galCount');if(c)c.textContent=(i+1)+' / '+el.parentElement.children.length;[...el.parentElement.children].forEach((x,j)=>x.style.borderColor=j==i?'#5b21b6':'transparent')}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
  const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Job Type',a.jobType],['Subject',a.subject?subjectLabel(a.subject):''],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
  $('app').innerHTML=`<div class="detail">${pageHead("browse('"+a.category+"')",esc(catName(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
- <img class="hero" src="${a.image}"><p class="meta">1 / 1</p>
+ ${(()=>{const im=(a.images&&a.images.length?a.images:[a.image]).filter(Boolean);return `<img class="hero" id="galMain" src="${im[0]||''}"><p class="meta" id="galCount">1 / ${im.length}</p>${im.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${im.map((u,i)=>`<img src="${u}" onclick="galShow(${i},this)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:3px solid ${i==0?'#5b21b6':'transparent'}">`).join('')}</div>`:''}`})()}
  <div class="chips">${[a.year,a.fuel,a.gear,a.mileage?a.mileage+' km':''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
  <h2 class="price" style="text-align:center;font-size:28px">Rs ${Number(a.price).toLocaleString()}</h2>
  ${['teachers','tuition','courses','jobs'].includes(a.category)?'':'<p class="warn">⚠ භාණ්ඩය පරීක්ෂාවට පෙර මුදල් ගෙවීමෙන් වළකින්න!</p>'}
@@ -656,17 +657,33 @@ function watermarkPhoto(file){return new Promise(res=>{try{
  }catch(e){res(null)}};
  img.onerror=()=>res(null);img.src=url;
 }catch(e){res(null)}})}
+function photoLimit(inp){return inp.name=='posters'?3:(inp.multiple?5:1)}
 async function collectPhotos(form){const out=[];
  for(const inp of form.querySelectorAll('input[type=file][name=photos],input[type=file][name=posters]')){
-  const lim=inp.name=='posters'?3:5;
-  for(const f of [...inp.files].slice(0,lim)){const d=await watermarkPhoto(f);if(d)out.push(d)}}
+  const files=(inp._files&&inp._files.length?inp._files:[...inp.files]).slice(0,photoLimit(inp));
+  for(const f of files){const d=await watermarkPhoto(f);if(d)out.push(d)}}
  return out}
+async function renderPhotoPreview(inp){
+ let pv=inp.parentElement.querySelector('.wmprev');
+ if(!pv){pv=document.createElement('span');pv.className='wmprev';pv.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center';inp.parentElement.appendChild(pv)}
+ pv.innerHTML='';
+ const files=inp._files||[];
+ for(let i=0;i<files.length;i++){const d=await watermarkPhoto(files[i]);if(!d)continue;
+  const wrap=document.createElement('span');wrap.style.cssText='position:relative;display:inline-block';
+  const im=document.createElement('img');im.src=d;im.style.cssText='width:74px;height:74px;object-fit:cover;border-radius:10px;display:block';
+  const x=document.createElement('button');x.type='button';x.textContent='×';x.title='Remove';
+  x.style.cssText='position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;line-height:1';
+  x.onclick=ev=>{ev.preventDefault();ev.stopPropagation();inp._files.splice(i,1);renderPhotoPreview(inp)};
+  wrap.appendChild(im);wrap.appendChild(x);pv.appendChild(wrap)}
+ if(files.length){const n=document.createElement('span');n.className='meta';n.textContent=files.length+' / '+photoLimit(inp);pv.appendChild(n)}}
 document.addEventListener('change',async e=>{const inp=e.target;
  if(!inp.matches||!inp.matches('input[type=file][name=photos],input[type=file][name=posters]'))return;
- let pv=inp.parentElement.querySelector('.wmprev');
- if(!pv){pv=document.createElement('span');pv.className='wmprev';pv.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';inp.parentElement.appendChild(pv)}
- pv.innerHTML='';
- for(const f of [...inp.files].slice(0,5)){const d=await watermarkPhoto(f);if(d){const im=document.createElement('img');im.src=d;im.style.cssText='width:74px;height:74px;object-fit:cover;border-radius:10px';pv.appendChild(im)}}});
+ const lim=photoLimit(inp);
+ if(!inp.multiple)inp._files=[];
+ inp._files=inp._files||[];
+ for(const f of [...inp.files]){if(inp._files.length>=lim)break;inp._files.push(f)}
+ inp.value='';
+ renderPhotoPreview(inp)});
 
 async function publish(e,cat){e.preventDefault();if(typeof sbRequireLogin==='function'&&!sbRequireLogin())return;const f=new FormData(e.target);window._wmImgs=await collectPhotos(e.target);
  if(cat=='repaircenter'){const x={id:'rc'+Date.now(),kind:f.get('kind')||'mobiles',name:(f.get('name')||'').trim(),location:f.get('location'),town:f.get('town')||'',phone:f.get('phone'),services:f.getAll('services'),hours:f.get('hours')||'',description:f.get('description')||'',image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
@@ -797,7 +814,7 @@ function sbDataUrlBlob(d){
 }
 async function sbUploadPhotos(item){
   const urls=[];
-  const imgs=(item.images&&item.images.length?item.images:(item.image&&/^data:/.test(item.image)?[item.image]:[])).slice(0,5);
+  const imgs=(item.images&&item.images.length?item.images:(item.image&&/^data:/.test(item.image)?[item.image]:[])).slice(0,8);
   for(let i=0;i<imgs.length;i++){
     if(!/^data:/.test(imgs[i])){ urls.push(imgs[i]); continue; }
     const blob=sbDataUrlBlob(imgs[i]);
