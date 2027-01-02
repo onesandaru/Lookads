@@ -1707,6 +1707,8 @@ else if(typeof document!=='undefined'){sbAuthInit();sbInit();}
 <style id="lookads-radial-v1-css">
 #radialFab{position:fixed;left:0;top:0;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:#7c3aed;box-shadow:0 8px 24px rgba(76,29,149,.45);z-index:950;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overflow:hidden;opacity:.42;transition:box-shadow .2s,opacity .2s}
 #radialFab img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#radialDouble{position:absolute;left:50%;bottom:6px;transform:translateX(-50%) scale(.8);background:rgba(76,29,149,.92);color:#fff;font-size:11px;font-weight:800;letter-spacing:.4px;line-height:1;padding:4px 8px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;white-space:nowrap}
+#radialFab.active:not(.open) #radialDouble{opacity:1;transform:translateX(-50%) scale(1)}
 #radialFab.active{opacity:1;box-shadow:0 0 0 3px rgba(250,204,21,.85),0 8px 24px rgba(76,29,149,.5)}
 #radialFab.open{opacity:1;box-shadow:0 0 0 4px #facc15,0 10px 28px rgba(76,29,149,.55)}
 #radialBackdrop{position:fixed;inset:0;background:rgba(30,10,60,.45);z-index:900;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -1728,27 +1730,24 @@ else if(typeof document!=='undefined'){sbAuthInit();sbInit();}
  fab.setAttribute('aria-label','lookads categories');
  var logo=document.querySelector('.logo img');
  if(logo){var im=document.createElement('img');im.src=logo.src;im.alt='lookads';fab.appendChild(im)}
+ var dbl=document.createElement('span');dbl.id='radialDouble';dbl.textContent='double';fab.appendChild(dbl);
  var back=document.createElement('div');back.id='radialBackdrop';
  var ring=document.createElement('div');ring.id='radialRing';
  var hint=document.createElement('div');hint.id='radialHint';
  document.body.appendChild(back);document.body.appendChild(ring);document.body.appendChild(hint);document.body.appendChild(fab);
- var SIZE=58,open=false,pos=null,active=false;
- function setActive(v){active=!!v;fab.classList.toggle('active',active)}
+ var SIZE=58,open=false,pos=null,active=false,activeTimer=null;
+ function setActive(v){active=!!v;fab.classList.toggle('active',active);if(activeTimer){clearTimeout(activeTimer);activeTimer=null}if(active&&!open)activeTimer=setTimeout(function(){if(!open)setActive(false)},2600)}
  function onHome(){return !!document.querySelector('#app .homegrid')}
- function syncVis(){var home=onHome();fab.style.display=home?'none':'';if(home&&open)closeRing();if(home)setActive(false)}
+ function syncVis(){var home=onHome();fab.style.display=home?'none':'';if(home&&open)closeRing();if(home)setActive(false);if(!home&&!open&&!drag){pos=defaultPos();place()}}
  function clampPos(x,y,ringFit){
    var w=innerWidth,h=innerHeight;
    var mx=ringFit?Math.min(168,w/2):SIZE/2+4, myT=ringFit?172:SIZE/2+4, myB=ringFit?196:SIZE/2+76;
    return {x:Math.max(mx,Math.min(w-mx,x)),y:Math.max(myT,Math.min(h-myB,y))};
  }
  function place(){fab.style.transform='translate('+(pos.x-SIZE/2)+'px,'+(pos.y-SIZE/2)+'px)'}
- function save(){try{localStorage.setItem('lookads_fab_pos',JSON.stringify({fx:pos.x/innerWidth,fy:pos.y/innerHeight}))}catch(e){}}
- function load(){
-   try{var p=JSON.parse(localStorage.getItem('lookads_fab_pos')||'null');
-     if(p&&p.fx>0&&p.fy>0)return clampPos(p.fx*innerWidth,p.fy*innerHeight,false)}catch(e){}
-   return clampPos(innerWidth-46,innerHeight-190,false);
- }
- pos=load();place();syncVis();
+ function save(){}
+ function defaultPos(){return clampPos(innerWidth-46,innerHeight-104,false)}
+ pos=defaultPos();place();syncVis();
  var appEl=document.getElementById('app');
  if(appEl&&window.MutationObserver)new MutationObserver(syncVis).observe(appEl,{childList:true});
  var ringItems=[],shiftAnim=null;
@@ -1831,7 +1830,7 @@ else if(typeof document!=='undefined'){sbAuthInit();sbInit();}
    else{lastTap=now;setActive(true)}
  }
  fab.addEventListener('pointerup',up);
- fab.addEventListener('pointercancel',function(){drag=null});
+ fab.addEventListener('pointercancel',function(){drag=null;if(!open)setActive(false)});
  fab.addEventListener('dblclick',function(e){e.preventDefault()});
  fab.addEventListener('contextmenu',function(e){e.preventDefault()});
  addEventListener('resize',function(){pos=clampPos(pos.x,pos.y,open);place();if(open)buildRing()});
