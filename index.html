@@ -307,13 +307,34 @@ function houseLabel(sub){if(sub=='For Rent')return lang=='si'?'කුලිය�
 function tuitionServiceTypeList(){const base=TUITION_SERVICE_TYPES.filter(x=>x!='Other'),seen=new Set(base.map(x=>x.toLowerCase())),extra=[];ads.filter(a=>a.category=='tuition-service').forEach(a=>{const x=String(a.serviceType||'').trim();if(x&&x.toLowerCase()!='other'&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());extra.push(x)}});return [...base,...extra.sort((a,b)=>a.localeCompare(b)),'Other']}
 function tsMatch(a,sel){const f=String(sel||'').toLowerCase(),t=String(a.serviceType||'').toLowerCase();if(!f)return true;if(f=='other')return !t||t=='other'||!tuitionServiceTypeList().slice(0,-1).map(x=>x.toLowerCase()).includes(t);return t==f}
 
-const BEAUTY_TYPES=['Salon','Spa','Makeup','Hair','Nails','Other'];
+const BEAUTY_TYPES=['Bridal Service','Salon','Decoration','Jewellery','Photography','Hotel & Reception Hall','Dress','Other'];
+function beautyTypeOf(a){const t=String((a&&typeof a=='object')?(a.serviceType||''):a||'').trim().toLowerCase();
+ if(!t||t=='other')return 'Other';
+ const exact=BEAUTY_TYPES.find(x=>x.toLowerCase()==t);if(exact)return exact;
+ if(t.includes('bridal')||t.includes('makeup')||t.includes('make-up'))return 'Bridal Service';
+ if(t.includes('salon')||t.includes('saloon')||t.includes('spa')||t.includes('hair')||t.includes('nail'))return 'Salon';
+ if(t.includes('decor')||t.includes('flower')||t.includes('floral'))return 'Decoration';
+ if(t.includes('jewel')||t.includes('gold')||t.includes('gem'))return 'Jewellery';
+ if(t.includes('photo')||t.includes('video')||t.includes('camera'))return 'Photography';
+ if(t.includes('hotel')||t.includes('reception')||t.includes('hall'))return 'Hotel & Reception Hall';
+ if(t.includes('dress')||t.includes('saree')||t.includes('clothing')||t.includes('outfit'))return 'Dress';
+ return 'Other'}
+function beautyCardTypes(){return BEAUTY_TYPES.filter(t=>t!='Other'||ads.some(a=>a.category=='beauty'&&beautyTypeOf(a)=='Other'))}
+const BEAUTY_CARDS=[
+['Bridal Service','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6A4.6 4.6 0 0112 6a4.6 4.6 0 018.5 3.6c0 3.7-3.5 6.9-8.5 10.9z"/><path d="M18.5 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg>','#db2777','#fce7f3'],
+['Salon','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.2 7.8L20 19M8.2 16.2L20 5"/></svg>','#9333ea','#f3e8ff'],
+['Decoration','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="5.8" r="2.6"/><circle cx="17.4" cy="9" r="2.6"/><circle cx="17.4" cy="15" r="2.6"/><circle cx="12" cy="18.2" r="2.6"/><circle cx="6.6" cy="15" r="2.6"/><circle cx="6.6" cy="9" r="2.6"/></svg>','#e11d48','#ffe4e6'],
+['Jewellery','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10l3.5 5L12 20.5 3.5 9z"/><path d="M3.5 9h17M12 20.5L8.5 9l2-5M12 20.5L15.5 9l-2-5"/></svg>','#b45309','#fef3c7'],
+['Photography','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8.5 7L10 4h4l1.5 3"/></svg>','#0369a1','#e0f2fe'],
+['Hotel & Reception Hall','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a1 1 0 011-1h8a1 1 0 011 1v16"/><path d="M15 9h3a1 1 0 011 1v11"/><path d="M3 21h18"/><path d="M8.5 8h2M8.5 12h2M8.5 16h2"/></svg>','#0d9488','#ccfbf1'],
+['Dress','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-.8 4.7L17.5 21h-11L9.8 8.2z"/><path d="M9.8 8.2h4.4M8 16.5c1.3.9 2.7.9 4 0s2.7-.9 4 0"/></svg>','#c026d3','#fae8ff'],
+['Other','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>','#64748b','#e2e8f0']];
 const FITNESS_TYPES=['Gym','Yoga','Personal Trainer','Zumba / Dance','Martial Arts','Other'];
-const BF_LABELS={'Salon':['Salon','සැලෝන්','சலூன்'],'Spa':['Spa','ස්පා','ஸ்பா'],'Makeup':['Makeup','මේකප්','ஒப்பனை'],'Hair':['Hair','කොණ්ඩා','முடி'],'Nails':['Nails','නියපොතු','நகங்கள்'],'Gym':['Gym','ජිම්','ஜிம்'],'Yoga':['Yoga','යෝගා','யோகா'],'Personal Trainer':['Personal Trainer','පෞද්ගලික පුහුණුකරු','தனிப்பட்ட பயிற்சியாளர்'],'Zumba / Dance':['Zumba / Dance','සුම්බා / නැටුම්','சும்பா / நடனம்'],'Martial Arts':['Martial Arts','සටන් කලා','தற்காப்புக் கலைகள்'],'Other':['Other','වෙනත්','மற்றவை']};
+const BF_LABELS={'Bridal Service':['Bridal Service','මංගල සේවා','மணமகள் சேவை'],'Decoration':['Decoration','සැරසිලි','அலங்காரம்'],'Jewellery':['Jewellery','ආභරණ','நகைகள்'],'Photography':['Photography','ඡායාරූපකරණය','புகைப்படம்'],'Hotel & Reception Hall':['Hotel & Reception Hall','හෝටල් සහ පිළිගැනීමේ ශාලා','ஹோட்டல் மற்றும் வரவேற்பு மண்டபம்'],'Dress':['Dress','ඇඳුම්','ஆடை'],'Salon':['Salon','සැලෝන්','சலூன்'],'Spa':['Spa','ස්පා','ஸ்பா'],'Makeup':['Makeup','මේකප්','ஒப்பனை'],'Hair':['Hair','කොණ්ඩා','முடி'],'Nails':['Nails','නියපොතු','நகங்கள்'],'Gym':['Gym','ජිම්','ஜிம்'],'Yoga':['Yoga','යෝගා','யோகா'],'Personal Trainer':['Personal Trainer','පෞද්ගලික පුහුණුකරු','தனிப்பட்ட பயிற்சியாளர்'],'Zumba / Dance':['Zumba / Dance','සුම්බා / නැටුම්','சும்பா / நடனம்'],'Martial Arts':['Martial Arts','සටන් කලා','தற்காப்புக் கலைகள்'],'Other':['Other','වෙනත්','மற்றவை']};
 function bfLabel(x){const l=BF_LABELS[x];return l?l[lang=='ta'?2:lang=='si'?1:0]:x}
 function svcLabel(a){return (a.category=='beauty'||a.category=='fitness')?bfLabel(a.serviceType):tsLabel(a.serviceType)}
-function bfTypeList(cat){const base=(cat=='beauty'?BEAUTY_TYPES:FITNESS_TYPES).filter(x=>x!='Other'),seen=new Set(base.map(x=>x.toLowerCase())),extra=[];ads.filter(a=>a.category==cat).forEach(a=>{const x=String(a.serviceType||'').trim();if(x&&x.toLowerCase()!='other'&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());extra.push(x)}});return [...base,...extra.sort((a,b)=>a.localeCompare(b)),'Other']}
-function bfMatch(a,sel,cat){const f=String(sel||'').toLowerCase(),t=String(a.serviceType||'').toLowerCase();if(!f)return true;if(f=='other')return !t||t=='other'||!bfTypeList(cat).slice(0,-1).map(x=>x.toLowerCase()).includes(t);return t==f}
+function bfTypeList(cat){if(cat=='beauty')return BEAUTY_TYPES.slice();const base=FITNESS_TYPES.filter(x=>x!='Other'),seen=new Set(base.map(x=>x.toLowerCase())),extra=[];ads.filter(a=>a.category==cat).forEach(a=>{const x=String(a.serviceType||'').trim();if(x&&x.toLowerCase()!='other'&&!seen.has(x.toLowerCase())){seen.add(x.toLowerCase());extra.push(x)}});return [...base,...extra.sort((a,b)=>a.localeCompare(b)),'Other']}
+function bfMatch(a,sel,cat){if(cat=='beauty')return !sel||beautyTypeOf(a)==sel;const f=String(sel||'').toLowerCase(),t=String(a.serviceType||'').toLowerCase();if(!f)return true;if(f=='other')return !t||t=='other'||!bfTypeList(cat).slice(0,-1).map(x=>x.toLowerCase()).includes(t);return t==f}
 
 const HEALTH_TYPES=['Donation','Medical Equipment','Nearest Government Hospital'];
 const HT_LABELS={'Donation':['Donation','පරිත්‍යාග','நன்கொடை'],'Medical Equipment':['Medical Equipment','වෛද්‍ය උපකරණ','மருத்துவ உபகரணங்கள்'],'Nearest Government Hospital':['Nearest Government Hospital','ළඟම රජයේ රෝහල','அருகிலுள்ள அரசு மருத்துவமனை']};
@@ -380,7 +401,7 @@ function browse(cat,sub){
  if(cat=='tuition'){cat='teachers';sub='Tuition Classes'}
  if(cat=='emergencyno'){emergencyPage();return}
  $('topbar').style.display='none';updateUserCount();
- const subs=HUBS[cat]||[];
+ const subs=cat=='beauty'?beautyCardTypes():(HUBS[cat]||[]);
  if(cat=='home'&&!sub){const hc=sub2=>ads.filter(a=>a.category=='home'&&a.sub==sub2).length;
   $('app').innerHTML=`${pageHead('home()',esc(catName(CATS.find(c=>c[0]=='home'))),'home')}
   <div class="grid">
@@ -394,10 +415,14 @@ function browse(cat,sub){
   <button class="cat" onclick="browse('health','Medical Equipment')"><span class="tile" style="background:#e0f2fe;color:#0369a1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v6a4 4 0 008 0V3"/><path d="M9 13v2a5 5 0 0010 0v-1"/><circle cx="19" cy="11" r="2.2"/><path d="M3.5 3h3M11.5 3h3"/></svg></span><b>${htLabel('Medical Equipment')}</b><span class="meta">${adsWord(hc('Medical Equipment'))}</span></button>
   <button class="cat" onclick="browse('health','Nearest Government Hospital')"><span class="tile" style="background:#dcfce7;color:#15803d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V6a1 1 0 011-1h8a1 1 0 011 1v15"/><path d="M15 10h3a1 1 0 011 1v10"/><path d="M3 21h18"/><path d="M10 8v6M7 11h6"/></svg></span><b>${htLabel('Nearest Government Hospital')}</b><span class="meta">${hospN} ${lang=='si'?'රෝහල්':lang=='ta'?'மருத்துவமனைகள்':'hospitals'}</span></button>
   </div>`;window.scrollTo(0,0);return}
+ if(cat=='beauty'&&!sub){const bc=t=>ads.filter(a=>a.category=='beauty'&&beautyTypeOf(a)==t).length;
+  $('app').innerHTML=`${pageHead('home()',esc(catName(CATS.find(c=>c[0]=='beauty'))),'beauty')}
+  <div class="grid">${BEAUTY_CARDS.filter(x=>subs.includes(x[0])).map(x=>`<button class="cat" onclick="browse('beauty','${esc(x[0])}')"><span class="tile" style="background:${x[3]};color:${x[2]}">${x[1]}</span><b>${esc(bfLabel(x[0]))}</b><span class="meta">${adsWord(bc(x[0]))}</span></button>`).join('')}
+  </div>`;window.scrollTo(0,0);return}
  sub=sub||subs[0]||'';
  const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isRent=cat=='vehicles'&&sub=='Rent';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';const isTuitionService=cat=='teachers'&&sub=='Tuition Services';const isLand=cat=='property'&&(!sub||sub=='Land Sale');const isBroker=cat=='property'&&sub=='Contact Broker';const isBuilding=cat=='property'&&sub=='Building Rent';const isCourse=cat=='courses'&&(!sub||sub=='Courses');const isInstitute=cat=='courses'&&sub=='University / Institute';const isPets=cat=='pets'&&(!sub||sub=='Pets');const isJobs=cat=='jobs';const isLocOnly=cat=='agriculture'||cat=='home'||cat=='other';const isHealth=cat=='health';const isHotel=cat=='hotel';const isBeauty=cat=='beauty';const isFitness=cat=='fitness';
- $('app').innerHTML=`${isRent?pageHead('home()',esc(rentTitle()),'vehiclerent'):isTuitionService?pageHead('home()',esc(tsTitle()),'tuitionservice'):isHealth?pageHead("browse('health')",esc(htLabel(sub)),'health'):pageHead('home()',esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat])),cat)}
- <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${s}')">${cat=='home'?houseLabel(s):cat=='health'?htLabel(s):(cat=='vehicles'&&s=='Rent'?rentTitle():s)}</button>`).join('')}</div>
+ $('app').innerHTML=`${isRent?pageHead('home()',esc(rentTitle()),'vehiclerent'):isTuitionService?pageHead('home()',esc(tsTitle()),'tuitionservice'):isHealth?pageHead("browse('health')",esc(htLabel(sub)),'health'):isBeauty?pageHead("browse('beauty')",esc(bfLabel(sub)),'beauty'):pageHead('home()',esc(catName(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat])),cat)}
+ <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${cat}','${esc(s)}')">${cat=='home'?houseLabel(s):cat=='health'?htLabel(s):cat=='beauty'?bfLabel(s):(cat=='vehicles'&&s=='Rent'?rentTitle():s)}</button>`).join('')}</div>
  <div class="filters">
  ${isInstitute?`<select id="fInstName"><option value="">Any Name</option>${instituteDirNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>
  <select id="fInstCourse"><option value="">Any Course</option>${COURSE_TYPES.map(x=>`<option>${x}</option>`).join('')}</select>`:
@@ -427,7 +452,7 @@ isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerS
  isHealth?'':
  isHotel?`<input id="fMaxNight" placeholder="${lang=='ta'?'ஒரு இரவுக்கு அதிகபட்சம் (Rs)':'Max Per Night (Rs)'}" inputmode="numeric">`:
  isTuitionService?`<select id="fServiceType"><option value="">${lang=='ta'?'எந்த சேவை வகையும்':'Any Service Type'}</option>${tuitionServiceTypeList().map(x=>`<option value="${esc(x)}">${esc(tsLabel(x))}</option>`).join('')}</select>`:
- (isBeauty||isFitness)?`<select id="fServiceType"><option value="">${lang=='ta'?'எந்த சேவை வகையும்':'Any Service Type'}</option>${bfTypeList(cat).map(x=>`<option value="${esc(x)}">${esc(bfLabel(x))}</option>`).join('')}</select>`:
+ isFitness?`<select id="fServiceType"><option value="">${lang=='ta'?'எந்த சேவை வகையும்':'Any Service Type'}</option>${bfTypeList(cat).map(x=>`<option value="${esc(x)}">${esc(bfLabel(x))}</option>`).join('')}</select>`:
  isClass?`<select id="fSubject"><option value="">Any Subject</option>${subjectList('tuition').map(x=>`<option value="${esc(x)}">${esc(subjectLabel(x))}</option>`).join('')}</select>
  <select id="fClassType"><option value="">Any Class Type</option><option ${sub=='Hall Class'?'selected':''}>Hall Class</option><option ${sub=='Group Class'?'selected':''}>Group Class</option></select>`:
  isRepair?`<select id="fRepair"><option value="">Any Repair Center</option>${repairNames(cat).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:
@@ -450,7 +475,7 @@ isCompShop?`<select id="fCompShop"><option value="">Any Shop</option>${computerS
  ${isPhone?'':`<select id="fFuel"><option value="">Any Fuel</option><option>Petrol</option><option>Diesel</option><option>Hybrid</option><option>Electric</option></select>
  <select id="fGear"><option value="">Any Gear</option><option>Automatic</option><option>Manual</option></select>`}
  <input id="fMin" placeholder="Min Price" inputmode="numeric"><input id="fMax" placeholder="Max Price" inputmode="numeric"></div></details>`}
- <button class="btn" onclick="results('${cat}','${sub}')">Search</button></div><div id="res"></div>`;
+ <button class="btn" onclick="results('${cat}','${esc(sub)}')">Search</button></div><div id="res"></div>`;
  results(cat,sub);
 }
 function results(cat,sub){
@@ -574,7 +599,13 @@ function results(cat,sub){
   $('res').innerHTML=`<p><b>${list.length} health ads in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
   window._list=list;return;
  }
- if(cat=='beauty'||cat=='fitness'){
+ if(cat=='beauty'){
+  let list=ads.filter(a=>a.category=='beauty'&&(!sub||beautyTypeOf(a)==sub)&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
+  list.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  $('res').innerHTML=`<p><b>${list.length} ${esc(bfLabel(sub))} ${lang=='si'?'දැන්වීම්':lang=='ta'?'விளம்பரங்கள்':'ads'} in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
+  window._list=list;return;
+ }
+ if(cat=='fitness'){
   let list=ads.filter(a=>a.category==cat&&bfMatch(a,v('fServiceType'),cat)&&(!v('fLoc')||a.location.toLowerCase()==v('fLoc')||(a.town||'').toLowerCase()==v('fLoc')));
   list.sort((a,b)=>String(b.id).localeCompare(String(a.id)));
   $('res').innerHTML=`<p><b>${list.length} ${cat} services in Sri Lanka</b></p><div class="results">${list.map(card).join('')||emptyMsg()}</div>`;
@@ -612,7 +643,7 @@ function card(a){return `<button class="card" onclick="detail('${a.id}')"><img s
 function galShow(i,el){window._galIdx=i;const m=$('galMain');if(m)m.src=el.src;const c=$('galCount');if(c)c.textContent=(i+1)+' / '+el.parentElement.children.length;[...el.parentElement.children].forEach((x,j)=>x.style.borderColor=j==i?'#5b21b6':'transparent')}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
  const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Type',a.category=='home'&&a.sub?houseLabel(a.sub):''],['Price Per Day',a.category=='vehicle-rent'?'Rs '+Number(a.price).toLocaleString():''],['Price Per Night',a.category=='hotel'?'Rs '+Number(a.price).toLocaleString():''],['Rooms',a.rooms],['Health Type',a.category=='health'&&a.sub?htLabel(a.sub):''],['Bedrooms',a.bedrooms],['Bathrooms',a.bathrooms],['Job Type',a.jobType],['Subject',a.subject?subjectLabel(a.subject):''],['Service Type',a.serviceType?svcLabel(a):''],['Town / Address',a.town],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
- $('app').innerHTML=`<div class="detail">${a.category=='vehicle-rent'?pageHead("browse('vehicles','Rent')",esc(rentTitle()),'vehiclerent'):a.category=='tuition-service'?pageHead("browse('teachers','Tuition Services')",esc(tsTitle()),'tuitionservice'):a.category=='tuition'?pageHead("browse('teachers','Tuition Classes')",esc(lang=='si'?'ටියුෂන් පන්ති':lang=='ta'?'பயிற்சி வகுப்புகள்':'Tuition Classes'),'tuition'):a.category=='home'?pageHead("browse('home','"+(a.sub||'For Sale')+"')",esc(catName(CATS.find(c=>c[0]=='home'))),'home'):a.category=='health'?pageHead("browse('health','"+(a.sub||'Donation')+"')",esc(htLabel(a.sub||'Donation')),'health'):pageHead("browse('"+a.category+"')",esc(catName(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
+ $('app').innerHTML=`<div class="detail">${a.category=='vehicle-rent'?pageHead("browse('vehicles','Rent')",esc(rentTitle()),'vehiclerent'):a.category=='tuition-service'?pageHead("browse('teachers','Tuition Services')",esc(tsTitle()),'tuitionservice'):a.category=='tuition'?pageHead("browse('teachers','Tuition Classes')",esc(lang=='si'?'ටියුෂන් පන්ති':lang=='ta'?'பயிற்சி வகுப்புகள்':'Tuition Classes'),'tuition'):a.category=='home'?pageHead("browse('home','"+(a.sub||'For Sale')+"')",esc(catName(CATS.find(c=>c[0]=='home'))),'home'):a.category=='health'?pageHead("browse('health','"+(a.sub||'Donation')+"')",esc(htLabel(a.sub||'Donation')),'health'):a.category=='beauty'?pageHead("browse('beauty','"+beautyTypeOf(a)+"')",esc(bfLabel(beautyTypeOf(a))),'beauty'):pageHead("browse('"+a.category+"')",esc(catName(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  ${(()=>{const im=(a.images&&a.images.length?a.images:[a.image]).filter(Boolean);window._galImgs=im;window._galIdx=0;return `<img class="hero" id="galMain" src="${im[0]||''}" onclick="openPhotoViewer(window._galImgs,window._galIdx||0)" title="Tap to zoom"><p class="meta"><span id="galCount">1 / ${im.length}</span> · 🔍 ${lang=='ta'?'பெரிதாக்க தட்டவும்':lang=='en'?'Tap photo to zoom':'Photo එක tap කරලා zoom කරන්න'}</p>${im.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${im.map((u,i)=>`<img src="${u}" onclick="galShow(${i},this)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:3px solid ${i==0?'#5b21b6':'transparent'}">`).join('')}</div>`:''}`})()}
  <div class="chips">${[a.year,a.fuel,a.gear,a.mileage?a.mileage+' km':''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
@@ -786,7 +817,7 @@ function postForm(cat){if(typeof sbRequireLogin==='function'&&!sbRequireLogin())
  <button class="btn purple">Publish</button></form>`;return}
  if(cat=='beauty'||cat=='fitness'){$('app').innerHTML=`${pageHead('addPost()',cat=='beauty'?'Register Beauty Service':'Register Fitness Service',cat)}
  <form onsubmit="publish(event,'${cat}')">
- <input name="title" required placeholder="${cat=='beauty'?'Salon / Service Name':'Gym / Service Name'}">
+ <input name="title" required placeholder="${cat=='beauty'?'Service / Business Name':'Gym / Service Name'}">
  <select name="serviceType" required onchange="document.getElementById('bfTypeNew').style.display=this.value=='Other'?'':'none'"><option value="">Service Type</option>${bfTypeList(cat).map(x=>`<option value="${esc(x)}">${esc(bfLabel(x))}</option>`).join('')}</select>
  <input name="serviceTypeNew" id="bfTypeNew" placeholder="New Service Type (type here)" style="display:none">
  <select name="location">${LOCS.slice(1).map(x=>`<option>${x}</option>`).join('')}</select>
@@ -984,7 +1015,7 @@ async function publish(e,cat){e.preventDefault();if(typeof sbRequireLogin==='fun
  if(cat=='health'){const a={id:Date.now(),category:'health',sub:f.get('sub')||'Donation',title:f.get('title'),town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   ads.unshift(a);await sbSave(cat,a);browse('health',a.sub);return}
  if(cat=='beauty'||cat=='fitness'){const a={id:Date.now(),category:cat,title:f.get('title'),serviceType:(f.get('serviceType')=='Other'&&(f.get('serviceTypeNew')||'').trim())?(f.get('serviceTypeNew')||'').trim():(f.get('serviceType')||''),town:f.get('town')||'',condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
-  ads.unshift(a);await sbSave(cat,a);browse(cat);return}
+  ads.unshift(a);await sbSave(cat,a);if(cat=='beauty')browse('beauty',beautyTypeOf(a));else browse(cat);return}
  if(cat=='hotel'){const a={id:Date.now(),category:'hotel',title:f.get('title'),town:f.get('town')||'',rooms:+f.get('rooms')||null,condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||'',images:window._wmImgs||[]};
   ads.unshift(a);await sbSave(cat,a);browse('hotel');return}
  if(cat=='jobs'){const a={id:Date.now(),category:'jobs',title:f.get('title'),jobType:f.get('jobType'),condition:'',price:+f.get('price')||0,location:f.get('location'),phone:f.get('phone'),description:f.get('description')||'',seller:'You',date:'Today',views:0,image:(window._wmImgs&&window._wmImgs[0])||IMG.job,images:window._wmImgs||[]};
