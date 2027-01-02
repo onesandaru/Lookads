@@ -52,6 +52,7 @@ small.note{color:#7a7194;display:block;margin-top:10px;line-height:1.5}
     <input id="email" type="email" autocomplete="username" value="one.sandaru@gmail.com">
     <label>Password</label>
     <input id="pass" type="password" autocomplete="current-password">
+    <div id="adminCaptcha" style="display:flex;justify-content:center;margin:10px 0"></div>
     <button class="btn-main" id="loginBtn">Login කරන්න</button>
     <div class="err" id="loginErr"></div>
     <small class="note">මේ panel එක අයිතිකරුට විතරයි. Password එක කාටවත් දෙන්න එපා.</small>
@@ -102,11 +103,27 @@ async function api(path,opts,retry){
   return r;
 }
 
+
+let adminCaptchaToken='',adminCaptchaWidget=null;
+function renderAdminCaptcha(){
+  const el=document.getElementById('adminCaptcha');if(!el||adminCaptchaWidget!==null)return;
+  const render=()=>{try{adminCaptchaWidget=window.turnstile.render(el,{sitekey:'0x4AAAAAAHNf3Jtbir6uTwgi',
+    callback:tk=>{adminCaptchaToken=tk},
+    'expired-callback':()=>{adminCaptchaToken=''},
+    'error-callback':()=>{adminCaptchaToken=''}})}catch(e){}};
+  if(window.turnstile){render();return}
+  const sc=document.createElement('script');
+  sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  sc.async=true;sc.defer=true;sc.onload=render;document.head.appendChild(sc);
+}
+function resetAdminCaptcha(){adminCaptchaToken='';try{if(window.turnstile&&adminCaptchaWidget!==null)window.turnstile.reset(adminCaptchaWidget)}catch(e){}}
+
 async function login(){
+  if(!adminCaptchaToken){$('loginErr').textContent='කරුණාකර captcha එක සම්පූර්ණ කරන්න';return}
   $('loginErr').textContent='';$('loginBtn').disabled=true;$('loginBtn').textContent='Login වෙනවා…';
   try{
     const r=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',
-      body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value})});
+      body:JSON.stringify({email:$('email').value.trim(),password:$('pass').value,gotrue_meta_security:{captcha_token:adminCaptchaToken}})});
     const s=await r.json().catch(()=>({}));
     if(!r.ok||!s.access_token){
       const m=String(s.msg||s.error_description||s.message||'').toLowerCase();
@@ -120,7 +137,7 @@ async function login(){
       throw new Error('මේ panel එක අයිතිකරුට (one.sandaru@gmail.com) විතරයි.');
     s.expires_at=Date.now()+(s.expires_in||3600)*1000;saveSession(s);
     showPanel();
-  }catch(e){$('loginErr').textContent=e.message}
+  }catch(e){resetAdminCaptcha();$('loginErr').textContent=e.message}
   $('loginBtn').disabled=false;$('loginBtn').textContent='Login කරන්න';
 }
 async function logout(){
@@ -237,6 +254,7 @@ function showPanel(){
   loadAll();
 }
 $('loginBtn').onclick=login;
+renderAdminCaptcha();
 $('pass').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('logout').onclick=logout;
 $('refresh').onclick=loadAll;

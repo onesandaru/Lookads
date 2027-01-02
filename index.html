@@ -1279,7 +1279,7 @@ const SB_T={
   email:'Email ලිපිනය',pass:'Password එක',pass6:'Password එක (අවම අකුරු 6ක්)',
   need:'දැන්වීමක් දාන්න මුලින්ම register වෙලා login වෙන්න.',noAcc:'Account එකක් නැද්ද? Register වෙන්න',
   haveAcc:'Account එකක් තියෙනවාද? Login වෙන්න',logout:'Logout වෙන්න',myAds:'මගේ දැන්වීම්',
-  addPost:'දැන්වීමක් දාන්න',welcome:'ආයුබෝවන්',wait:'ටිකක් ඉන්න…',
+  addPost:'දැන්වීමක් දාන්න',welcome:'ආයුබෝවන්',wait:'ටිකක් ඉන්න…',captcha:'කරුණාකර captcha එක සම්පූර්ණ කරන්න',
   confirm:'Register වුණා! Email එකට ආපු link එක click කරලා confirm කරලා, ඊට පස්සේ login වෙන්න.',
   badLogin:'Email එක හරි password එක හරි වැරදියි. ආයෙ බලන්න.',
   notConfirmed:'Email එක confirm කරලා නෑ. Email එකට ආපු link එක click කරන්න.',
@@ -1292,7 +1292,7 @@ const SB_T={
   email:'Email address',pass:'Password',pass6:'Password (at least 6 characters)',
   need:'Please register and login first to post an ad.',noAcc:'No account? Register',
   haveAcc:'Already have an account? Login',logout:'Logout',myAds:'My Ads',
-  addPost:'Add Post',welcome:'Welcome',wait:'Please wait…',
+  addPost:'Add Post',welcome:'Welcome',wait:'Please wait…',captcha:'Please complete the captcha',
   confirm:'Registered! Click the link sent to your email to confirm, then login.',
   badLogin:'Wrong email or password. Please check again.',
   notConfirmed:'Email not confirmed yet. Click the link sent to your email.',
@@ -1305,7 +1305,7 @@ const SB_T={
   email:'மின்னஞ்சல் முகவரி',pass:'கடவுச்சொல்',pass6:'கடவுச்சொல் (குறைந்தது 6 எழுத்துகள்)',
   need:'விளம்பரம் இட முதலில் பதிவு செய்து உள்நுழைக.',noAcc:'கணக்கு இல்லையா? பதிவு செய்க',
   haveAcc:'கணக்கு உள்ளதா? உள்நுழைக',logout:'வெளியேறு',myAds:'எனது விளம்பரங்கள்',
-  addPost:'விளம்பரம் இடவும்',welcome:'வணக்கம்',wait:'காத்திருக்கவும்…',
+  addPost:'விளம்பரம் இடவும்',welcome:'வணக்கம்',wait:'காத்திருக்கவும்…',captcha:'தயவுசெய்து captcha ஐ முடிக்கவும்',
   confirm:'பதிவு முடிந்தது! மின்னஞ்சலில் வந்த இணைப்பை அழுத்தி உறுதி செய்து உள்நுழைக.',
   badLogin:'மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு.',
   notConfirmed:'மின்னஞ்சல் உறுதி செய்யப்படவில்லை.',
@@ -1392,11 +1392,36 @@ function accountPage(mode,msg){
     <input id="acEmail" type="email" required placeholder="${t.email}" autocomplete="email">
     <input id="acPass" type="password" required minlength="6"
       placeholder="${isReg?t.pass6:t.pass}" autocomplete="${isReg?'new-password':'current-password'}">
+    <div id="acCaptcha" style="display:flex;justify-content:center;margin:6px 0"></div>
     <p id="acErr" style="color:#b91c1c;font-weight:700;margin:0"></p>
     <button class="btn purple" id="acBtn">${isReg?t.register:t.login}</button>
    </form>
    <p style="text-align:center"><button class="back" onclick="accountPage('${isReg?'login':'register'}')">${isReg?t.haveAcc:t.noAcc}</button></p>`;
+  sbRenderCaptcha();
 }
+
+/* Cloudflare Turnstile captcha (site key is public). Token is sent to
+   Supabase as gotrue_meta_security.captcha_token; harmless before the
+   server-side captcha switch is enabled. */
+let sbCaptchaToken='',sbCaptchaWidget=null;
+function sbRenderCaptcha(){
+  sbCaptchaToken='';sbCaptchaWidget=null;
+  const el=document.getElementById('acCaptcha');if(!el)return;
+  const render=()=>{try{sbCaptchaWidget=window.turnstile.render(el,{sitekey:'0x4AAAAAAHNf3Jtbir6uTwgi',
+    callback:tk=>{sbCaptchaToken=tk},
+    'expired-callback':()=>{sbCaptchaToken=''},
+    'error-callback':()=>{sbCaptchaToken=''}})}catch(e){}};
+  if(window.turnstile){render();return}
+  if(!document.getElementById('cf-turnstile-js')){
+    const sc=document.createElement('script');sc.id='cf-turnstile-js';
+    sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    sc.async=true;sc.defer=true;sc.onload=render;document.head.appendChild(sc);
+  }else{
+    const iv=setInterval(()=>{if(window.turnstile){clearInterval(iv);render()}},300);
+    setTimeout(()=>clearInterval(iv),10000);
+  }
+}
+function sbCaptchaReset(){sbCaptchaToken='';try{if(window.turnstile&&sbCaptchaWidget!==null)window.turnstile.reset(sbCaptchaWidget)}catch(e){}}
 function sbAcBusy(on){
   const b=document.getElementById('acBtn');if(!b)return;
   b.disabled=on;if(on)b.dataset.old=b.textContent,b.textContent=sbT().wait;
@@ -1408,11 +1433,12 @@ async function sbRegister(ev){
   const name=$('acName').value.trim(),phone=$('acPhone').value.trim(),
         email=$('acEmail').value.trim(),password=$('acPass').value;
   if(!name||!phone||!email||!password)return sbAcErr(t.fillAll),false;
+  if(!sbCaptchaToken)return sbAcErr(t.captcha),false;
   try{
     const r=await sbAuthFetch('/auth/v1/signup',{method:'POST',
-      body:JSON.stringify({email,password,data:{name,phone}})});
+      body:JSON.stringify({email,password,data:{name,phone},gotrue_meta_security:{captcha_token:sbCaptchaToken}})});
     const s=await r.json().catch(()=>({}));
-    if(!r.ok)return sbAcErr(sbAuthError(s)),false;
+    if(!r.ok){sbCaptchaReset();return sbAcErr(sbAuthError(s)),false}
     if(s.access_token){
       s.expires_at=Date.now()+(s.expires_in||3600)*1000;sbSaveSession(s);
       await sbUpsertProfile();accountPage();
@@ -1422,11 +1448,12 @@ async function sbRegister(ev){
 }
 async function sbLogin(ev){
   ev.preventDefault();const t=sbT();sbAcBusy(true);
+  if(!sbCaptchaToken)return sbAcErr(t.captcha),false;
   try{
     const r=await sbAuthFetch('/auth/v1/token?grant_type=password',{method:'POST',
-      body:JSON.stringify({email:$('acEmail').value.trim(),password:$('acPass').value})});
+      body:JSON.stringify({email:$('acEmail').value.trim(),password:$('acPass').value,gotrue_meta_security:{captcha_token:sbCaptchaToken}})});
     const s=await r.json().catch(()=>({}));
-    if(!r.ok||!s.access_token)return sbAcErr(sbAuthError(s)),false;
+    if(!r.ok||!s.access_token){sbCaptchaReset();return sbAcErr(sbAuthError(s)),false}
     s.expires_at=Date.now()+(s.expires_in||3600)*1000;sbSaveSession(s);
     await sbLoadProfile();
     if(window._afterLogin==='addPost'){window._afterLogin=null;addPost()}
