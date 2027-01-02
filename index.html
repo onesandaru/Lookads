@@ -1751,37 +1751,58 @@ else if(typeof document!=='undefined'){sbAuthInit();sbInit();}
  pos=load();place();syncVis();
  var appEl=document.getElementById('app');
  if(appEl&&window.MutationObserver)new MutationObserver(syncVis).observe(appEl,{childList:true});
+ var ringItems=[],shiftAnim=null;
+ function layoutRing(){
+   ringItems.forEach(function(it){
+     it.el.style.left=(pos.x+Math.cos(it.a)*it.r)+'px';
+     it.el.style.top=(pos.y+Math.sin(it.a)*it.r)+'px';
+   });
+   hint.style.left=pos.x+'px';
+   hint.style.top=Math.max(10,pos.y-196)+'px';
+ }
  function buildRing(){
-   ring.innerHTML='';
+   ring.innerHTML='';ringItems=[];
    var cats=(typeof CATS!=='undefined')?CATS:[];
    var inner=cats.slice(0,8),outer=cats.slice(8);
    function add(c,i,n,r,off){
      var a=(i/n)*Math.PI*2-Math.PI/2+off;
-     var x=pos.x+Math.cos(a)*r,y=pos.y+Math.sin(a)*r;
      var b=document.createElement('button');b.type='button';b.className='radial-item';
      b.setAttribute('aria-label',catNamePlain(c));
      b.innerHTML='<span class="rtile" style="background:'+c[6]+';color:'+c[5]+'">'+c[1]+'</span><b>'+catName(c)+'</b>';
-     b.style.left=x+'px';b.style.top=y+'px';
      b.style.transitionDelay=(i*18)+'ms';
      b.addEventListener('click',function(){closeRing();browse(c[0])});
-     ring.appendChild(b);
+     ring.appendChild(b);ringItems.push({el:b,a:a,r:r});
      requestAnimationFrame(function(){requestAnimationFrame(function(){
        b.style.transform='translate(0,0) scale(1)'})});
    }
    inner.forEach(function(c,i){add(c,i,inner.length,80,0)});
    outer.forEach(function(c,i){add(c,i,outer.length,140,Math.PI/Math.max(outer.length,1))});
    hint.textContent=(typeof lang!=='undefined'&&lang=='si')?'කාණ්ඩයක් තෝරන්න':(typeof lang!=='undefined'&&lang=='ta')?'பிரிவைத் தேர்ந்தெடுக்கவும்':'Choose a category';
-   hint.style.left=pos.x+'px';
-   hint.style.top=Math.max(10,pos.y-196)+'px';
+   layoutRing();
  }
  function openRing(){
-   pos=clampPos(pos.x,pos.y,true);place();save();
+   setActive(true);
    open=true;fab.classList.add('open');back.classList.add('open');hint.classList.add('open');
    buildRing();ring.classList.add('open');
+   var from={x:pos.x,y:pos.y},to=clampPos(pos.x,pos.y,true);
+   if(Math.hypot(to.x-from.x,to.y-from.y)<2){pos=to;place();layoutRing();save();return}
+   var t0=null,DUR=420;
+   if(shiftAnim)cancelAnimationFrame(shiftAnim);
+   function step(ts){
+     if(!open)return;
+     if(!t0)t0=ts;
+     var t=Math.min(1,(ts-t0)/DUR),e=1-Math.pow(1-t,3);
+     pos={x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e};
+     place();layoutRing();
+     if(t<1)shiftAnim=requestAnimationFrame(step);
+     else{shiftAnim=null;pos=to;place();layoutRing();save()}
+   }
+   shiftAnim=requestAnimationFrame(step);
  }
  function closeRing(){
    open=false;setActive(false);fab.classList.remove('open');back.classList.remove('open');hint.classList.remove('open');
-   ring.classList.remove('open');ring.innerHTML='';
+   if(shiftAnim){cancelAnimationFrame(shiftAnim);shiftAnim=null}
+   ring.classList.remove('open');ring.innerHTML='';ringItems=[];
  }
  back.addEventListener('click',closeRing);
  var drag=null,lastTap=0;
