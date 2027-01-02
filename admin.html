@@ -65,6 +65,7 @@ small.note{color:#7a7194;display:block;margin-top:10px;line-height:1.5}
       <button class="btn-ghost" id="logout">Logout</button></div>
     </div>
     <div class="tabs" id="tabs"></div>
+    <div id="approveMsg"></div>
     <div id="list"></div>
   </div>
 </div>
@@ -234,10 +235,30 @@ function render(){
 }
 function setTab(k){tab=k;render()}
 
+function waNumber(phone){const d=String(phone||'').replace(/\D/g,'');return d.startsWith('0')?'94'+d.slice(1):d}
+function showApproveMsg(item){
+  const box=$('approveMsg');if(!box||!item)return;
+  const title=item.title||item.name||'';
+  const wa=waNumber(item.phone);
+  if(wa){
+    const msg='ඔබේ දැන්වීම lookads.lk එකේ approve වුණා ✅ දැන් site එකේ පේනවා: '+title+' www.lookads.lk';
+    box.innerHTML='<div class="card" style="border:2px solid #22c55e;background:#f0fdf4"><h2 class="t">✓ Approve වුණා</h2>'+
+      '<div class="desc">'+esc(title)+'</div>'+
+      '<div class="row"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+esc(wa)+'?text='+encodeURIComponent(msg)+'">💬 WhatsApp message එක යවන්න</a>'+
+      '<button onclick="document.getElementById(\'approveMsg\').innerHTML=\'\'">වහන්න</button></div></div>';
+  }else{
+    box.innerHTML='<div class="card" style="border:2px solid #f59e0b;background:#fffbeb"><h2 class="t">✓ Approve වුණා</h2>'+
+      '<div class="desc">'+esc(title)+' — poster ගේ phone number එකක් නෑ, WhatsApp message එක යවන්න බෑ.</div>'+
+      '<div class="row"><button onclick="document.getElementById(\'approveMsg\').innerHTML=\'\'">වහන්න</button></div></div>';
+  }
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
 async function act(table,id,status){
+  const pool=table==='ads'?[...data.pendingAds,...data.approvedAds]:data.pendingListings;
+  const item=pool.find(x=>String(x.id)===String(id));
   const r=await api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),
     {method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({status})});
-  if(r.ok){toast(status==='active'?'✓ Approved — site එකේ පේනවා':'Rejected / hidden');loadAll()}
+  if(r.ok){toast(status==='active'?'✓ Approved — site එකේ පේනවා':'Rejected / hidden');if(status==='active')showApproveMsg(item);loadAll()}
   else toast('වැඩේ වුණේ නෑ ('+r.status+') — admin-panel.sql run කළාද බලන්න');
 }
 async function del(table,id){
