@@ -136,6 +136,24 @@ nav button.on{color:var(--p)}
 #pvCount{position:absolute;top:calc(18px + env(safe-area-inset-top));left:16px;z-index:2;color:#fff;font-weight:800;background:rgba(255,255,255,.16);border-radius:999px;padding:7px 12px;font-size:14px}
 #pvHint{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:2;color:#e9d5ff;font-size:13px;font-weight:700;background:rgba(91,33,182,.55);border-radius:999px;padding:7px 14px;white-space:nowrap;pointer-events:none}
 #pvMark{position:absolute;bottom:calc(52px + env(safe-area-inset-bottom));right:14px;z-index:2;color:#fff;font-size:12px;font-weight:800;background:rgba(91,33,182,.75);border-radius:999px;padding:5px 10px;pointer-events:none}
+
+.lotgrid{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:800px){.lotgrid{grid-template-columns:1fr 1fr}}
+.lotcard{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 3px 12px #5b21b612;border:1px solid #ede9fe}
+.lotcard h3{margin:0;font-size:18px}.lothead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.boardbadge{background:var(--p);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;flex:none}
+.boardbadge.nlb{background:#0369a1}
+.balls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ball{min-width:44px;height:44px;padding:0 8px;border-radius:999px;background:#f5f3ff;border:2px solid #ddd6fe;display:grid;place-items:center;font-weight:800;font-size:17px;color:var(--pd);font-variant-numeric:tabular-nums}
+.ball.sym{background:var(--y);border-color:#fde68a;color:#713f12;font-size:15px}
+.lotnote{background:#fffbeb;color:#92400e;padding:14px;border-radius:12px;font-weight:700;line-height:1.55}
+.srcrow{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.srcbtn{background:var(--p);color:#fff;text-decoration:none;border-radius:12px;padding:12px 16px;font-weight:800}
+.srcbtn.alt{background:#0369a1}.srcbtn.grey{background:#475569}
+.rahucard{background:linear-gradient(150deg,var(--pd),var(--p));color:#fff;border-radius:20px;padding:22px;text-align:center;box-shadow:0 6px 20px #5b21b633}
+.rahutime{font-size:34px;font-weight:800;margin:8px 0;line-height:1.25}
+.sunrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.suncard{background:var(--card);border-radius:18px;padding:16px;text-align:center;box-shadow:0 3px 12px #5b21b612;border:1px solid #ede9fe}
+.suncard b{display:block;font-size:24px;margin-top:6px}
 </style></head><body>
 <header id="topbar"><div class="logo"><img src="data:image/webp;base64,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" alt="lookads.lk logo">lookads<span>.lk</span></div><div class="countbadge" id="userCount" title="Users" style="display:none">Users: —</div><div class="tag">BUY • SELL • DISCOVER</div>
 <div class="seg" id="seg"><button data-l="si" class="on" onclick="setLang('si')">සිංහල</button><button data-l="en" onclick="setLang('en')">English</button><button data-l="ta" onclick="setLang('ta')">தமிழ்</button></div>
@@ -421,6 +439,93 @@ function emergencyPage(){$('topbar').style.display='none';updateUserCount();
  <div class="emggrid">${EMERGENCY_NOS.map(x=>`<div class="emgcard" role="button" tabindex="0" data-num="${x[0].replace(/ /g,'')}" onclick="emgTap(this)" aria-label="${esc(lang=='ta'?x[3]:lang=='si'?x[2]:x[1])} ${esc(x[0])}"><span class="emgbadge" style="background:${x[6]};color:${x[5]}">${x[4]}</span><h3>${esc(lang=='ta'?x[3]:lang=='si'?x[2]:x[1])}</h3><div class="emgdesc">${esc(lang=='ta'?x[9]:lang=='si'?x[8]:x[7])}</div><div class="emgnum${x[0].length>6?' long':''}" style="color:${x[5]}">${esc(x[0])}</div><span class="emgcall">📞 ${tap}</span></div>`).join('')}</div>
  <p class="meta">${lang=='ta'?'எண்கள் அதிகாரப்பூர்வ ஆதாரங்களில் இருந்து சரிபார்க்கப்பட்டவை.':lang=='si'?'අංක නිල මූලාශ්‍රවලින් පරීක්ෂා කර ඇත.':'Numbers checked from official sources.'}</p>`;window.scrollTo(0,0)}
 
+
+/* lookads Other: lottery + Rahu kalaya */
+function L3(si,en,ta){return lang=='ta'?ta:lang=='en'?en:si}
+function lotteryTitle(){return L3('සතියේ ලොතරැයි ප්‍රතිඵල','Weekly Lottery Results','வார லாட்டரி முடிவுகள்')}
+function rahuTitle(){return L3('රාහු කාලය','Rahu Kalaya','ராகு காலம்')}
+function otherAdsTitle(){return L3('වෙනත් දැන්වීම්','Other Ads','மற்ற விளம்பரங்கள்')}
+function sunTimesColombo(y,m,d){
+ const lat=6.9271,lon=79.8612,tz=5.5;
+ const doy=Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/86400000);
+ const gamma=2*Math.PI/365*(doy-1+(12-12)/24);
+ const eqtime=229.18*(0.000075+0.001868*Math.cos(gamma)-0.032077*Math.sin(gamma)-0.014615*Math.cos(2*gamma)-0.040849*Math.sin(2*gamma));
+ const decl=0.006918-0.399912*Math.cos(gamma)+0.070257*Math.sin(gamma)-0.006758*Math.cos(2*gamma)+0.000907*Math.sin(2*gamma)-0.002697*Math.cos(3*gamma)+0.00148*Math.sin(3*gamma);
+ const latr=lat*Math.PI/180;
+ let cosha=Math.cos(90.833*Math.PI/180)/(Math.cos(latr)*Math.cos(decl))-Math.tan(latr)*Math.tan(decl);
+ cosha=Math.max(-1,Math.min(1,cosha));
+ const ha=Math.acos(cosha)*180/Math.PI;
+ return {sunrise:720-4*(lon+ha)-eqtime+tz*60,sunset:720-4*(lon-ha)-eqtime+tz*60};
+}
+function colomboToday(){
+ try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Colombo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const g=t=>Number(p.find(x=>x.type==t).value);return {y:g('year'),m:g('month'),d:g('day')};}
+ catch(e){const n=new Date();return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};}
+}
+function fmtClock(mins){mins=Math.round(mins);let h=Math.floor(mins/60)%24;const mm=mins%60;const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(mm).padStart(2,'0')+' '+ap}
+function rahuInfo(){
+ const t=colomboToday();const dow=new Date(Date.UTC(t.y,t.m-1,t.d)).getUTCDay();
+ const part={0:8,1:2,2:7,3:5,4:6,5:4,6:3}[dow];
+ const sun=sunTimesColombo(t.y,t.m,t.d);const eighth=(sun.sunset-sun.sunrise)/8;
+ return {y:t.y,m:t.m,d:t.d,dow:dow,sunrise:sun.sunrise,sunset:sun.sunset,start:sun.sunrise+(part-1)*eighth,end:sun.sunrise+part*eighth};
+}
+function otherPage(){
+ $('topbar').style.display='none';updateUserCount();
+ const r=rahuInfo();const n=ads.filter(a=>a.category=='other').length;
+ $('app').innerHTML=`${pageHead('home()',esc(catNamePlain(CATS.find(c=>c[0]=='other'))),'other')}
+ <div class="grid">
+ <button class="cat" onclick="browse('other','Lottery')"><span class="tile" style="background:#fef9c3;color:#a16207"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 012-2h14a2 2 0 012 2v2a3 3 0 000 6v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a3 3 0 000-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span><b>${esc(lotteryTitle())}</b><small>DLB • NLB</small></button>
+ <button class="cat" onclick="browse('other','Rahu')"><span class="tile" style="background:#ede9fe;color:#6d28d9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><b>${esc(rahuTitle())}</b><small>${fmtClock(r.start)} – ${fmtClock(r.end)}</small></button>
+ <button class="cat" onclick="browse('other','Ads')"><span class="tile" style="background:#e2e8f0;color:#64748b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></span><b>${esc(otherAdsTitle())}</b><small>${adsWord(n)}</small></button>
+ </div>`;window.scrollTo(0,0);
+}
+function rahuPage(){
+ $('topbar').style.display='none';updateUserCount();
+ const r=rahuInfo();
+ const days={si:['ඉරිදා','සඳුදා','අඟහරුවාදා','බදාදා','බ්‍රහස්පතින්දා','සිකුරාදා','සෙනසුරාදා'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ta:['ஞாயிறு','திங்கள்','செவ்வாய்','புதன்','வியாழன்','வெள்ளி','சனி']};
+ const day=(days[lang]||days.si)[r.dow];
+ const datestr=r.y+'-'+String(r.m).padStart(2,'0')+'-'+String(r.d).padStart(2,'0');
+ $('app').innerHTML=`${pageHead("browse('other')",esc(rahuTitle()),'other')}
+ <div class="rahucard"><div>${esc(L3('අද','Today','இன்று'))} • ${esc(day)} • ${datestr}</div>
+ <div class="rahutime">${fmtClock(r.start)} – ${fmtClock(r.end)}</div>
+ <div>${esc(rahuTitle())} • ${esc(L3('කොළඹ','Colombo','கொழும்பு'))}</div></div>
+ <div class="sunrow">
+ <div class="suncard"><span class="meta">${esc(L3('හිරු උදාව','Sunrise','சூரிய உதயம்'))}</span><b>${fmtClock(r.sunrise)}</b></div>
+ <div class="suncard"><span class="meta">${esc(L3('හිරු බැසීම','Sunset','சூரிய அஸ்தமனம்'))}</span><b>${fmtClock(r.sunset)}</b></div>
+ </div>
+ <p class="lotnote" style="margin-top:14px">${esc(L3('කොළඹ හිරු උදාව සහ හිරු බැසීම අනුව ආසන්න වශයෙන් ගණනය කර ඇත. ස්ථානය අනුව මිනිත්තු කිහිපයක් වෙනස් විය හැක.','Calculated approximately from Colombo sunrise and sunset. It may differ by a few minutes depending on your location.','கொழும்பு சூரிய உதயம் மற்றும் அஸ்தமனத்தின் அடிப்படையில் தோராயமாக கணக்கிடப்பட்டது. இடத்தைப் பொறுத்து சில நிமிடங்கள் மாறுபடலாம்.'))}</p>`;
+ window.scrollTo(0,0);
+}
+async function lotteryPage(){
+ $('topbar').style.display='none';updateUserCount();
+ const shell=inner=>`${pageHead("browse('other')",esc(lotteryTitle()),'other')}${inner}`;
+ $('app').innerHTML=shell(`<p class="meta">${esc(L3('පූරණය වෙමින්…','Loading…','ஏற்றுகிறது…'))}</p>`);window.scrollTo(0,0);
+ const links=`<div class="srcrow"><a class="srcbtn" href="https://www.dlb.lk" target="_blank" rel="noopener">DLB ${esc(L3('නිල වෙබ් අඩවිය','Official Site','அதிகாரப்பூர்வ தளம்'))}</a><a class="srcbtn alt" href="https://www.nlb.lk" target="_blank" rel="noopener">NLB ${esc(L3('නිල වෙබ් අඩවිය','Official Site','அதிகாரப்பூர்வ தளம்'))}</a><a class="srcbtn grey" href="https://lotteryresults.lk/" target="_blank" rel="noopener">${esc(L3('දත්ත මූලාශ්‍රය','Data Source','தரவு மூலம்'))}: lotteryresults.lk</a></div>`;
+ const note=`<p class="lotnote">${esc(L3('මෙය තොරතුරු සඳහා පමණි. ත්‍යාගයක් ලබාගැනීමට පෙර නිල DLB / NLB ප්‍රතිඵල සමඟ සසඳා තහවුරු කරන්න.','For information only. Verify with the official DLB / NLB results before claiming a prize.','தகவலுக்காக மட்டும். பரிசைப் பெறுவதற்கு முன் அதிகாரப்பூர்வ DLB / NLB முடிவுகளுடன் சரிபார்க்கவும்.'))}</p>`;
+ try{
+  const res=await fetch('/lottery.json',{cache:'no-cache'});
+  if(!res.ok)throw new Error('lottery.json '+res.status);
+  const data=await res.json();
+  const draws=Array.isArray(data.draws)?data.draws:[];
+  if(!draws.length)throw new Error('no draws');
+  let upd='';
+  if(data.updated_at){const dt=new Date(data.updated_at);upd=isNaN(dt)?String(data.updated_at):dt.toLocaleString(lang=='ta'?'ta-LK':lang=='en'?'en-LK':'si-LK',{timeZone:'Asia/Colombo',dateStyle:'medium',timeStyle:'short'});}
+  const card=x=>`<div class="lotcard"><div class="lothead"><h3>${esc(x.name||'')}</h3><span class="boardbadge ${x.board=='NLB'?'nlb':''}">${esc(x.board||'')}</span></div>
+  <p class="meta" style="margin:6px 0 0">${esc(L3('දිනුම් වාරය','Draw','குலுக்கல்'))} ${esc(x.draw||'')} • ${esc(x.date||'')}</p>
+  <div class="balls">${x.symbol?`<span class="ball sym">${esc(x.symbol)}</span>`:''}${(x.numbers||[]).map(n=>`<span class="ball">${esc(n)}</span>`).join('')}</div></div>`;
+  const boards=['DLB','NLB'].filter(b=>draws.some(x=>x.board==b));
+  const rest=draws.filter(x=>!boards.includes(x.board));
+  $('app').innerHTML=shell(`
+  ${upd?`<p class="meta">${esc(L3('යාවත්කාලීනයි','Updated','புதுப்பிக்கப்பட்டது'))}: ${esc(upd)}</p>`:''}
+  ${boards.map(b=>`<h3 style="margin:16px 0 10px">${b} ${esc(L3('නවතම ප්‍රතිඵල','Latest Results','சமீபத்திய முடிவுகள்'))}</h3><div class="lotgrid">${draws.filter(x=>x.board==b).map(card).join('')}</div>`).join('')}
+  ${rest.length?`<div class="lotgrid" style="margin-top:12px">${rest.map(card).join('')}</div>`:''}
+  ${links}${note}`);
+ }catch(e){
+  $('app').innerHTML=shell(`<p class="warn">${esc(L3('ප්‍රතිඵල දැන් ලබාගත නොහැක. නිල වෙබ් අඩවිවලින් බලන්න.','Results are unavailable right now. Please check the official sites.','முடிவுகள் இப்போது கிடைக்கவில்லை. அதிகாரப்பூர்வ தளங்களில் பார்க்கவும்.'))}</p>${links}${note}`);
+ }
+ window.scrollTo(0,0);
+}
+
 function browse(cat,sub){
  if(cat=='tuition'){cat='teachers';sub='Tuition Classes'}
  if(cat=='home'&&['Land Sale','Contact Broker','Building Rent'].includes(sub)){cat='property'}
@@ -458,9 +563,12 @@ function browse(cat,sub){
   $('app').innerHTML=`${pageHead('home()',esc(catNamePlain(CATS.find(c=>c[0]=='sport'))),'sport')}
   <div class="grid">${SPORT_CARDS.map(x=>`<button class="cat" onclick="browse('sport','${esc(x[0])}')"><span class="tile" style="background:${x[3]};color:${x[2]}">${x[1]}</span><b>${esc(bfLabel(x[0]))}</b><span class="meta">${adsWord(sc(x[0]))}</span></button>`).join('')}
   </div>`;window.scrollTo(0,0);return}
+ if(cat=='other'&&!sub){otherPage();return}
+ if(cat=='other'&&sub=='Lottery'){lotteryPage();return}
+ if(cat=='other'&&sub=='Rahu'){rahuPage();return}
  sub=sub||subs[0]||'';
  const isVeh=cat=='vehicles'&&(!sub||sub=='Vehicles');const isParts=cat=='vehicles'&&sub=='Spare Parts';const isEmg=cat=='vehicles'&&sub=='Emergency Service';const isGarage=cat=='vehicles'&&sub=='Garage';const isRent=cat=='vehicles'&&sub=='Rent';const isPhone=cat=='mobiles'&&(!sub||sub=='Phones');const isPhoneShop=cat=='mobiles'&&sub=='Phone Shop';const isRepair=sub=='Repair Center'&&(cat=='mobiles'||cat=='computers');const isCompShop=cat=='computers'&&sub=='Computer Shops';const isVetShop=cat=='pets'&&sub=='Vet Shops';const isVetDoc=cat=='pets'&&sub=='Vet Clinic';const isTeacher=cat=='teachers'&&(!sub||sub=='Teachers');const isClass=(cat=='teachers'&&sub=='Tuition Classes')||cat=='tuition';const isTuitionService=cat=='teachers'&&sub=='Tuition Services';const isLand=cat=='property'&&(!sub||sub=='Land Sale');const isBroker=cat=='property'&&sub=='Contact Broker';const isBuilding=cat=='property'&&sub=='Building Rent';const isCourse=cat=='courses'&&(!sub||sub=='Courses');const isInstitute=cat=='courses'&&sub=='University / Institute';const isPets=cat=='pets'&&(!sub||sub=='Pets');const isJobs=cat=='jobs';const isLocOnly=cat=='agriculture'||cat=='home'||cat=='other';const isHealth=cat=='health';const isHotel=cat=='hotel';const isBeauty=cat=='beauty';const isFitness=cat=='fitness';const isSport=cat=='sport';
- $('app').innerHTML=`${isRent?pageHead('home()',esc(rentTitle()),'vehiclerent'):isTuitionService?pageHead('home()',esc(tsTitle()),'tuitionservice'):isHealth?pageHead("browse('health')",esc(htLabel(sub)),'health'):isBeauty?pageHead("browse('beauty')",esc(bfLabel(sub)),'beauty'):isFitness?pageHead("browse('fitness')",esc(bfLabel(sub)),'fitness'):isSport?pageHead("browse('sport')",esc(bfLabel(sub)),'sport'):cat=='property'?pageHead('browse(\'home\')',esc(landLabel(sub)),'land'):pageHead('home()',esc(catNamePlain(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat])),cat)}
+ $('app').innerHTML=`${isRent?pageHead('home()',esc(rentTitle()),'vehiclerent'):isTuitionService?pageHead('home()',esc(tsTitle()),'tuitionservice'):isHealth?pageHead("browse('health')",esc(htLabel(sub)),'health'):isBeauty?pageHead("browse('beauty')",esc(bfLabel(sub)),'beauty'):isFitness?pageHead("browse('fitness')",esc(bfLabel(sub)),'fitness'):isSport?pageHead("browse('sport')",esc(bfLabel(sub)),'sport'):cat=='other'?pageHead("browse('other')",esc(otherAdsTitle()),'other'):cat=='property'?pageHead('browse(\'home\')',esc(landLabel(sub)),'land'):pageHead('home()',esc(catNamePlain(CATS.find(c=>c[0]==cat)||['','',cat,cat,cat])),cat)}
  <div class="chips">${subs.map(s=>`<button class="chip ${s==sub?'on':''}" onclick="browse('${(cat=='home'||cat=='property')?(['For Sale','For Rent'].includes(s)?'home':'property'):cat}','${esc(s)}')">${cat=='home'||cat=='property'?(['For Sale','For Rent'].includes(s)?houseLabel(s):landLabel(s)):cat=='health'?htLabel(s):cat=='beauty'||cat=='fitness'||cat=='sport'?bfLabel(s):(cat=='vehicles'&&s=='Rent'?rentTitle():s)}</button>`).join('')}</div>
  <div class="filters">
  ${isInstitute?`<select id="fInstName"><option value="">Any Name</option>${instituteDirNames().map(x=>`<option>${esc(x)}</option>`).join('')}</select>
@@ -688,7 +796,7 @@ function card(a){return `<button class="card" onclick="detail('${a.id}')"><img s
 function galShow(i,el){window._galIdx=i;const m=$('galMain');if(m)m.src=el.src;const c=$('galCount');if(c)c.textContent=(i+1)+' / '+el.parentElement.children.length;[...el.parentElement.children].forEach((x,j)=>x.style.borderColor=j==i?'#5b21b6':'transparent')}
 function detail(id){const a=ads.find(x=>x.id==id);if(!a)return;$('topbar').style.display='none';
  const rows=[['Location',a.location],['Phone',a.phone],['Year',a.year],['Mileage',a.mileage?a.mileage+' km':''],['Make',a.brand],['Model',a.model],['Vehicle Type',a.vehicleType],['Gear',a.gear],['Fuel Type',a.fuel],['Engine (cc)',a.engine],['Condition',a.condition],['Perches',a.perches],['Sq Ft',a.sqft],['Floors',a.floors],['Type',a.category=='home'&&a.sub?houseLabel(a.sub):''],['Price Per Day',a.category=='vehicle-rent'?'Rs '+Number(a.price).toLocaleString():''],['Price Per Night',a.category=='hotel'?'Rs '+Number(a.price).toLocaleString():''],['Rooms',a.rooms],['Health Type',a.category=='health'&&a.sub?htLabel(a.sub):''],['Opening Hours',a.hours||''],['Bedrooms',a.bedrooms],['Bathrooms',a.bathrooms],['Job Type',a.jobType],['Subject',a.subject?subjectLabel(a.subject):''],['Service Type',a.serviceType?svcLabel(a):''],['Town / Address',a.town],['Course Type',a.courseType],['Medium',a.medium],['Grade',a.grade],['Mode',a.mode],['Class Type',a.classType],['Pet Type',a.petType],['Breed',a.breed],['Age (months)',a.ageMonths],['Ad Date',a.date]].filter(r=>r[1]);
- $('app').innerHTML=`<div class="detail">${a.category=='vehicle-rent'?pageHead("browse('vehicles','Rent')",esc(rentTitle()),'vehiclerent'):a.category=='tuition-service'?pageHead("browse('teachers','Tuition Services')",esc(tsTitle()),'tuitionservice'):a.category=='tuition'?pageHead("browse('teachers','Tuition Classes')",esc(lang=='si'?'ටියුෂන් පන්ති':lang=='ta'?'பயிற்சி வகுப்புகள்':'Tuition Classes'),'tuition'):a.category=='property'?pageHead("browse('property','"+(a.sub||'Land Sale')+"')",esc(landLabel(a.sub||'Land Sale')),'land'):a.category=='home'?pageHead("browse('home','"+(a.sub||'For Sale')+"')",esc(catNamePlain(CATS.find(c=>c[0]=='home'))),'home'):a.category=='health'?pageHead("browse('health','"+(a.sub||'Donation')+"')",esc(htLabel(a.sub||'Donation')),'health'):a.category=='beauty'?pageHead("browse('beauty','"+beautyTypeOf(a)+"')",esc(bfLabel(beautyTypeOf(a))),'beauty'):a.category=='fitness'?pageHead("browse('fitness','"+fitnessTypeOf(a)+"')",esc(bfLabel(fitnessTypeOf(a))),'fitness'):a.category=='sport'?pageHead("browse('sport','"+sportTypeOf(a)+"')",esc(bfLabel(sportTypeOf(a))),'sport'):pageHead("browse('"+a.category+"')",esc(catNamePlain(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
+ $('app').innerHTML=`<div class="detail">${a.category=='vehicle-rent'?pageHead("browse('vehicles','Rent')",esc(rentTitle()),'vehiclerent'):a.category=='tuition-service'?pageHead("browse('teachers','Tuition Services')",esc(tsTitle()),'tuitionservice'):a.category=='tuition'?pageHead("browse('teachers','Tuition Classes')",esc(lang=='si'?'ටියුෂන් පන්ති':lang=='ta'?'பயிற்சி வகுப்புகள்':'Tuition Classes'),'tuition'):a.category=='property'?pageHead("browse('property','"+(a.sub||'Land Sale')+"')",esc(landLabel(a.sub||'Land Sale')),'land'):a.category=='home'?pageHead("browse('home','"+(a.sub||'For Sale')+"')",esc(catNamePlain(CATS.find(c=>c[0]=='home'))),'home'):a.category=='health'?pageHead("browse('health','"+(a.sub||'Donation')+"')",esc(htLabel(a.sub||'Donation')),'health'):a.category=='beauty'?pageHead("browse('beauty','"+beautyTypeOf(a)+"')",esc(bfLabel(beautyTypeOf(a))),'beauty'):a.category=='fitness'?pageHead("browse('fitness','"+fitnessTypeOf(a)+"')",esc(bfLabel(fitnessTypeOf(a))),'fitness'):a.category=='sport'?pageHead("browse('sport','"+sportTypeOf(a)+"')",esc(bfLabel(sportTypeOf(a))),'sport'):a.category=='other'?pageHead("browse('other','Ads')",esc(otherAdsTitle()),'other'):pageHead("browse('"+a.category+"')",esc(catNamePlain(CATS.find(c=>c[0]==a.category)||['','',a.category,a.category,a.category])),a.category)}
  ${a.featured?'<p><span class="badge">Promoted Ad</span></p>':''}<h2>${esc(a.title)}</h2><p class="meta">Posted by ${esc(a.seller)} • ${esc(a.date)}</p>
  ${(()=>{const im=(a.images&&a.images.length?a.images:[a.image]).filter(Boolean);window._galImgs=im;window._galIdx=0;return `<img class="hero" id="galMain" src="${im[0]||''}" onclick="openPhotoViewer(window._galImgs,window._galIdx||0)" title="Tap to zoom"><p class="meta"><span id="galCount">1 / ${im.length}</span> · 🔍 ${lang=='ta'?'பெரிதாக்க தட்டவும்':lang=='en'?'Tap photo to zoom':'Photo එක tap කරලා zoom කරන්න'}</p>${im.length>1?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">${im.map((u,i)=>`<img src="${u}" onclick="galShow(${i},this)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer;border:3px solid ${i==0?'#5b21b6':'transparent'}">`).join('')}</div>`:''}`})()}
  <div class="chips">${[a.year,a.fuel,a.gear,a.mileage?a.mileage+' km':''].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>

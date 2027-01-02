@@ -1,0 +1,210 @@
+{
+  "updated_at": "2027-01-01T22:01:00+05:30",
+  "draw_date": "2027-01-01",
+  "source": "https://lotteryresults.lk/",
+  "official": {
+    "DLB": "https://www.dlb.lk",
+    "NLB": "https://www.nlb.lk"
+  },
+  "draws": [
+    {
+      "board": "DLB",
+      "name": "Ada Kotipathi",
+      "draw": "3219",
+      "date": "2027-01-01",
+      "symbol": "B",
+      "numbers": [
+        "61",
+        "65",
+        "69",
+        "74"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Jaya Sampatha",
+      "draw": "601",
+      "date": "2027-01-01",
+      "symbol": "J",
+      "numbers": [
+        "2",
+        "7",
+        "5",
+        "9"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Kapruka",
+      "draw": "2569",
+      "date": "2027-01-01",
+      "symbol": "W",
+      "numbers": [
+        "04",
+        "06",
+        "08",
+        "53",
+        "08"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Lagna Wasana",
+      "draw": "5105",
+      "date": "2027-01-01",
+      "symbol": "Taurus",
+      "numbers": [
+        "24",
+        "29",
+        "51",
+        "58"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Sasiri",
+      "draw": "1223",
+      "date": "2027-01-01",
+      "symbol": null,
+      "numbers": [
+        "05",
+        "10",
+        "39"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Shanida",
+      "draw": "5554",
+      "date": "2027-01-01",
+      "symbol": "D",
+      "numbers": [
+        "18",
+        "24",
+        "33",
+        "46"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Super Ball",
+      "draw": "3393",
+      "date": "2027-01-01",
+      "symbol": "W",
+      "numbers": [
+        "03",
+        "06",
+        "19",
+        "51"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Supiri Dhana Sampatha",
+      "draw": "1127",
+      "date": "2027-01-01",
+      "symbol": "J",
+      "numbers": [
+        "8",
+        "8",
+        "2",
+        "7",
+        "5",
+        "9"
+      ]
+    },
+    {
+      "board": "DLB",
+      "name": "Waasi",
+      "draw": "93",
+      "date": "2027-01-01",
+      "symbol": "R",
+      "numbers": [
+        "28",
+        "47",
+        "07"
+      ]
+    },
+    {
+      "board": "NLB",
+      "name": "Mahajana Sampatha",
+      "draw": "6419",
+      "date": "2027-01-01",
+      "symbol": "K",
+      "numbers": [
+        "0",
+        "7",
+        "4",
+        "1",
+        "5",
+        "5"
+      ]
+    },
+    {
+      "board": "NLB",
+      "name": "Govisetha",
+      "draw": "4661",
+      "date": "2027-01-01",
+      "symbol": "U",
+      "numbers": [
+        "4",
+        "29",
+        "31",
+        "61"
+      ]
+    },
+    {
+      "board": "NLB",
+      "name": "Mega Power",
+      "draw": "2767",
+      "date": "2027-01-01",
+      "symbol": "K",
+      "numbers": [
+        "9",
+        "1",
+        "39",
+        "57",
+        "71"
+      ]
+    },
+    {
+      "board": "NLB",
+      "name": "Dhana Nidhanaya",
+      "draw": "2449",
+      "date": "2027-01-01",
+      "symbol": "V",
+      "numbers": [
+        "7",
+        "29",
+        "54",
+        "76"
+      ]
+    },
+    {
+      "board": "NLB",
+      "name": "Handahana",
+      "draw": "1728",
+      "date": "2027-01-01",
+      "symbol": "Aquarius",
+      "numbers": [
+        "2",
+        "11",
+        "41",
+        "58"
+      ]
+    },
+    {
+      "board": "NLB",
+      "name": "Ayubo",
+      "draw": "82",
+      "date": "2027-01-01",
+      "symbol": "O",
+      "numbers": [
+        "6",
+        "9",
+        "5",
+        "6"
+      ]
+    }
+  ]
+}
